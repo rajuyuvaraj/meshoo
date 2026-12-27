@@ -694,7 +694,13 @@ button.date-cell:hover { background: var(--surface-3); }
   margin-bottom: 16px;
 }
 
-.notes-input { display: block; min-height: 160px; padding: 12px; line-height: 1.6; resize: vertical; }
+.todo { list-style: none; margin: 0 0 16px; padding: 0; }
+.todo li { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--line); }
+.todo input[type="checkbox"] { flex: none; width: 20px; height: 20px; accent-color: var(--accent); }
+.todo-text { flex: 1; min-width: 0; height: 40px; padding: 0 8px; border: 0; border-radius: 5px; background: none; color: var(--text); }
+.todo .is-done .todo-text { color: var(--text-3); text-decoration: line-through; }
+.todo-add { display: flex; gap: 8px; }
+.todo-add .form-input { min-width: 0; }
 
 .tally-layout {
   display: grid;

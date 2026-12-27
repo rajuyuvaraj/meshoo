@@ -193,7 +193,7 @@ export default function DenominationCalculator() {
       <div className="tally-head">
         <div>
           <h2 className="panel-title">Cash tally</h2>
-          <p className="panel-sub">Count notes and coins, add online payments and compare. Save to see it on your other devices.</p>
+          <p className="panel-sub">Count notes and coins, add online payments and compare. Click a box and scroll to change its number. Save to see it on your other devices.</p>
         </div>
         <div className="section-actions">
           <button type="button" className="btn btn-secondary btn-sm" onClick={handleReset} title="Clear all counts">

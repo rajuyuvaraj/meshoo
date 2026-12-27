@@ -39,10 +39,12 @@ export default function App() {
     }
   });
 
-  // Browsers change a focused number box on scroll, which would silently alter an amount
+  // Browsers change a focused number box on scroll. Wanted in the cash tally, but in the
+  // entry and deposit forms it would silently alter an amount
   useEffect(() => {
     const leaveNumberBox = () => {
-      if (document.activeElement?.type === 'number') document.activeElement.blur();
+      const box = document.activeElement;
+      if (box?.type === 'number' && !box.classList.contains('tally-input')) box.blur();
     };
     window.addEventListener('wheel', leaveNumberBox, { capture: true, passive: true });
     return () => window.removeEventListener('wheel', leaveNumberBox, { capture: true });
