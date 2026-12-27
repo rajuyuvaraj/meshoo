@@ -282,6 +282,11 @@ export default function CalendarView({
           <span className="kpi-subtext">Deposits dated {shortMonth}</span>
         </button>
         <div className="kpi-cell">
+          <span className="kpi-label">Cash collected</span>
+          <span className="kpi-value"><Rolling>{formatINR(monthAggregates.codCash)}</Rolling></span>
+          <span className="kpi-subtext">Notes and coins</span>
+        </div>
+        <div className="kpi-cell">
           <span className="kpi-label">Online payments</span>
           <span className="kpi-value"><Rolling>{formatINR(monthAggregates.onlinePayments)}</Rolling></span>
           <span className="kpi-subtext">UPI, prepaid and QR</span>
