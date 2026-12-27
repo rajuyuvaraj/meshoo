@@ -3,6 +3,9 @@ import { generateInitialDailyEntries, generateInitialRemittanceEntries } from '.
 import { calculateCashTally, getAuditStatus } from '../utils/formatters';
 import { saveReceiptToStorage, getReceiptFromStorage, deleteReceiptFromStorage } from '../utils/fileUtils';
 import { HUB_CONFIG } from '../config/hubSettings';
+import { todayStr } from '../utils/ledger';
+
+const FETCH_PAGE_SIZE = 500;
 
 const STORAGE_KEYS = {
   DAILY_ENTRIES: 'vns_hub_daily_entries',
@@ -107,6 +110,18 @@ function normalizeDenominationCounts(counts = {}) {
     ...DEFAULT_DENOMINATION_COUNTS,
     ...counts,
   };
+}
+
+// Read every matching row. Supabase caps rows per response, and totals built from a
+// partial result are silently wrong, so keep paging until nothing is left.
+async function fetchAllRows(buildQuery) {
+  const rows = [];
+  for (;;) {
+    const { data, error } = await buildQuery().range(rows.length, rows.length + FETCH_PAGE_SIZE - 1);
+    if (error) return { data: null, error };
+    if (!data?.length) return { data: rows, error: null };
+    rows.push(...data);
+  }
 }
 
 async function getAuthenticatedUserId() {
@@ -318,42 +333,34 @@ export const dataService = {
     dateStr = null, 
     startDate = null, 
     endDate = null,
-    limit = HUB_CONFIG.DEFAULT_PAGE_SIZE,
+    limit = null, // null = all rows; dashboard totals need the full ledger
     offset = 0 
   } = {}) {
     if (isSupabaseConfigured && supabase) {
-      try {
-        let query = supabase.from('daily_entries').select('*').order('entry_date', { ascending: false });
+      const buildQuery = () => {
+        let query = supabase.from('daily_entries').select('*').order('entry_date', { ascending: false }).order('id');
 
         if (dateStr) {
           query = query.eq('entry_date', dateStr);
         } else if (startDate && endDate) {
           query = query.gte('entry_date', startDate).lte('entry_date', endDate);
         } else if (monthStr) {
-          const start = `${monthStr}-01`;
-          const end = `${monthStr}-31`;
-          query = query.gte('entry_date', start).lte('entry_date', end);
+          query = query.gte('entry_date', `${monthStr}-01`).lte('entry_date', `${monthStr}-31`);
         }
 
-        if (limit) {
-          query = query.range(offset, offset + limit - 1);
-        }
+        return query;
+      };
 
-        const { data, error } = await query;
-        if (!error && Array.isArray(data)) {
-          return data.map(row => ({
-            ...row,
-            salary_paid: resolveSalaryPaid(row),
-          }));
-        }
-        if (error) {
-          console.warn('Supabase getDailyEntries error:', error.message);
-        }
-        return []; // Supabase configured but query failed — don't use stale localStorage
-      } catch (err) {
-        console.warn('Supabase getDailyEntries exception:', err);
-        return []; // Don't silently fall back to per-device localStorage
-      }
+      const { data, error } = limit
+        ? await buildQuery().range(offset, offset + limit - 1)
+        : await fetchAllRows(buildQuery);
+      // An empty list would be counted as ₹0 collected, so a failed load must throw
+      if (error) throw new Error(`Failed to load rider entries: ${error.message}`);
+
+      return data.map(row => ({
+        ...row,
+        salary_paid: resolveSalaryPaid(row),
+      }));
     }
 
     // LocalStorage path — runs only in demo mode (Supabase not configured)
@@ -476,7 +483,7 @@ export const dataService = {
     const localEntries = JSON.parse(localStorage.getItem(STORAGE_KEYS.DAILY_ENTRIES) || '[]');
     let localResultEntry;
     if (entry.id) {
-      const idx = localEntries.findIndex(e => e.id === entry.id || (e.agent_name === payload.agent_name && e.entry_date === payload.entry_date));
+      const idx = localEntries.findIndex(e => e.id === entry.id);
       if (idx >= 0) {
         localEntries[idx] = { ...localEntries[idx], ...payload, id: entry.id };
         localResultEntry = localEntries[idx];
@@ -516,7 +523,7 @@ export const dataService = {
     ensureLocalStorageInitialized();
     const entries = JSON.parse(localStorage.getItem(STORAGE_KEYS.DAILY_ENTRIES) || '[]');
     const remaining = entries.filter(e => {
-      if (id && e.id === id) return false;
+      if (id) return e.id !== id;
       if (agentName && entryDate && e.agent_name === agentName && e.entry_date === entryDate) return false;
       return true;
     });
@@ -542,7 +549,7 @@ export const dataService = {
         id: `de-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
         agent_name: item.agent_name || 'Rider',
         login_account_id: item.login_account_id || '',
-        entry_date: item.entry_date || new Date().toISOString().split('T')[0],
+        entry_date: item.entry_date || todayStr(),
         hub_location: item.hub_location || HUB_CONFIG.HUB_NAME,
         total_delivered: Number(item.total_delivered) || 0,
         cod_orders: Number(item.cod_orders) || 0,
@@ -580,14 +587,14 @@ export const dataService = {
     dateStr = null, 
     startDate = null, 
     endDate = null,
-    limit = HUB_CONFIG.DEFAULT_PAGE_SIZE,
+    limit = null, // null = all rows; dashboard totals need the full ledger
     offset = 0 
   } = {}) {
     let records = [];
 
     if (isSupabaseConfigured && supabase) {
-      try {
-        let query = supabase.from('remittance_entries').select('*').order('entry_date', { ascending: false });
+      const buildQuery = () => {
+        let query = supabase.from('remittance_entries').select('*').order('entry_date', { ascending: false }).order('id');
         if (dateStr) {
           query = query.eq('entry_date', dateStr);
         } else if (startDate && endDate) {
@@ -596,19 +603,15 @@ export const dataService = {
           query = query.gte('entry_date', `${monthStr}-01`).lte('entry_date', `${monthStr}-31`);
         }
 
-        if (limit) {
-          query = query.range(offset, offset + limit - 1);
-        }
+        return query;
+      };
 
-        const { data, error } = await query;
-        if (!error && Array.isArray(data)) {
-          records = data;
-        } else if (error) {
-          console.warn('Supabase fetch remittance warning:', error.message);
-        }
-      } catch (err) {
-        console.warn('Supabase fetch remittance exception:', err);
-      }
+      const { data, error } = limit
+        ? await buildQuery().range(offset, offset + limit - 1)
+        : await fetchAllRows(buildQuery);
+      // An empty list would be counted as ₹0 deposited, so a failed load must throw
+      if (error) throw new Error(`Failed to load bank deposits: ${error.message}`);
+      records = data;
     }
 
     if (!isSupabaseConfigured && records.length === 0) {
@@ -728,7 +731,7 @@ export const dataService = {
     // Persist in LocalStorage — Demo mode only (Supabase not configured)
     ensureLocalStorageInitialized();
     const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.REMITTANCE_ENTRIES) || '[]');
-    const idx = remittanceData.id ? list.findIndex(r => r.id === remittanceData.id) : list.findIndex(r => r.entry_date === payload.entry_date);
+    const idx = remittanceData.id ? list.findIndex(r => r.id === remittanceData.id) : -1; // several deposits per day are allowed
     let localResult;
     if (idx >= 0) {
       list[idx] = { ...list[idx], ...payload, id: list[idx].id || remittanceData.id || localRecordId };
@@ -782,14 +785,14 @@ export const dataService = {
     if (idOrDate) {
       await deleteReceiptFromStorage(idOrDate);
     }
-    if (entryDate) {
+    if (!idOrDate && entryDate) {
       await deleteReceiptFromStorage(entryDate);
     }
 
     ensureLocalStorageInitialized();
     const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.REMITTANCE_ENTRIES) || '[]');
     const remaining = list.filter(r => {
-      if (idOrDate && (r.id === idOrDate || r.entry_date === idOrDate)) return false;
+      if (idOrDate) return r.id !== idOrDate && r.entry_date !== idOrDate;
       if (entryDate && r.entry_date === entryDate) return false;
       return true;
     });

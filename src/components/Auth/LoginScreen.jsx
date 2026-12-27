@@ -27,28 +27,28 @@ export default function LoginScreen({ onLoginSuccess, onEnterDemoMode }) {
       <div className="login-card">
         <div className="login-logo-wrap">
           <div className="login-icon">
-            <Truck size={28} />
+            <Truck size={24} strokeWidth={1.75} color="var(--accent)" />
           </div>
           <h2 className="login-title">UT8 HUB Portal</h2>
-          <p className="login-subtitle">Fleet Operations & Bank Remittance Tracker</p>
+          <p className="login-subtitle">Rider collections and bank deposits</p>
         </div>
 
         {/* If Supabase is not configured, show prominent Demo Mode Notice (Issue #1) */}
         {!isSupabaseConfigured ? (
           <div style={{
-            background: 'rgba(245, 158, 11, 0.1)',
-            border: '1.5px solid rgba(245, 158, 11, 0.4)',
-            color: '#b45309',
+            background: 'var(--warn-bg)',
+            border: '1px solid var(--warn-line)',
+            color: 'var(--warn)',
             padding: '16px',
             borderRadius: '12px',
             marginBottom: '20px',
             textAlign: 'center'
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontWeight: 700, fontSize: '0.95rem', marginBottom: '6px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontWeight: 500, fontSize: '0.95rem', marginBottom: '8px' }}>
               <Database size={18} />
-              <span>Offline Demo Mode Active</span>
+              <span>Demo mode</span>
             </div>
-            <p style={{ fontSize: '0.82rem', color: '#78350f', lineHeight: 1.4, margin: '0 0 14px 0' }}>
+            <p style={{ fontSize: '0.82rem', color: 'var(--warn)', lineHeight: 1.4, margin: '0 0 16px 0' }}>
               No remote database connection configured. Real login is disabled. You can explore full features using local browser storage.
             </p>
 
@@ -57,23 +57,21 @@ export default function LoginScreen({ onLoginSuccess, onEnterDemoMode }) {
               className="btn btn-primary btn-block btn-lg"
               onClick={onEnterDemoMode}
               style={{
-                background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-                boxShadow: '0 4px 12px rgba(217, 119, 6, 0.3)',
-                fontWeight: 700
+                fontWeight: 500
               }}
             >
               <Play size={18} />
-              <span>Enter Local Demo Mode</span>
+              <span>Enter demo mode</span>
             </button>
           </div>
         ) : (
           <>
             {error && (
               <div style={{
-                background: '#fef2f2',
-                border: '1px solid #fecaca',
-                color: '#991b1b',
-                padding: '10px 14px',
+                background: 'var(--neg-bg)',
+                border: '1px solid var(--neg-line)',
+                color: 'var(--neg)',
+                padding: '12px 16px',
                 borderRadius: '8px',
                 fontSize: '0.85rem',
                 marginBottom: '16px',
@@ -125,7 +123,7 @@ export default function LoginScreen({ onLoginSuccess, onEnterDemoMode }) {
                       right: '12px',
                       top: '50%',
                       transform: 'translateY(-50%)',
-                      color: '#64748b',
+                      color: 'var(--text-3)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -141,12 +139,12 @@ export default function LoginScreen({ onLoginSuccess, onEnterDemoMode }) {
               <button
                 type="submit"
                 className="btn btn-primary btn-block btn-lg"
-                style={{ marginTop: '10px' }}
+                style={{ marginTop: '12px' }}
                 disabled={loading}
               >
-                {loading ? 'Authenticating...' : (
+                {loading ? 'Signing in' : (
                   <>
-                    <span>Sign In via Supabase Auth</span>
+                    <span>Sign in</span>
                     <ArrowRight size={18} />
                   </>
                 )}
@@ -155,14 +153,14 @@ export default function LoginScreen({ onLoginSuccess, onEnterDemoMode }) {
           </>
         )}
 
-        <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid #f1f5f9', textAlign: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', fontSize: '0.76rem', color: '#64748b' }}>
-            <ShieldCheck size={14} color="#10b981" />
-            <span>Hardened Row-Level Security (RLS) Active</span>
+        <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--line)', textAlign: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '0.76rem', color: 'var(--text-3)' }}>
+            <ShieldCheck size={14} color="var(--pos)" />
+            <span>Protected by row-level security</span>
           </div>
           {isSupabaseConfigured && (
-            <p style={{ fontSize: '0.72rem', color: '#059669', marginTop: '4px' }}>
-              ⚡ Supabase Postgres Authentication Connected
+            <p style={{ fontSize: '0.75rem', color: 'var(--pos)', marginTop: '4px' }}>
+              Connected to Supabase
             </p>
           )}
         </div>

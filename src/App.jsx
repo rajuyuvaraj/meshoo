@@ -7,10 +7,10 @@ import EntryWizardModal from './components/EntryWizard/EntryWizardModal';
 import RecordDepositModal from './components/Remittance/RecordDepositModal';
 import BulkUploadModal from './components/Common/BulkUploadModal';
 import { dataService } from './services/dataService';
-import { exportAllDatesExcel } from './utils/excelExport';
 import { isSupabaseConfigured } from './services/supabaseClient';
 import { HUB_CONFIG } from './config/hubSettings';
-import { CheckCircle2, AlertCircle, Database, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Database, X } from 'lucide-react';
+import { todayStr } from './utils/ledger';
 
 function buildBalanceSnapshot(dailyEntries = [], remittanceEntries = []) {
   const totalSettled = dailyEntries.reduce((sum, entry) => sum + (Number(entry.total_settled) || 0), 0);
@@ -62,19 +62,20 @@ export default function App() {
   const [knownAgents, setKnownAgents] = useState([]);
   const [dailyEntries, setDailyEntries] = useState([]);
   const [remittanceEntries, setRemittanceEntries] = useState([]);
-  const [dataLoading, setDataLoading] = useState(false);
+  const [dataLoaded, setDataLoaded] = useState(false); // false until one full load succeeds
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // Modal / Interaction states
   const [selectedDateDetail, setSelectedDateDetail] = useState(null);
   const [entryModalState, setEntryModalState] = useState({
     isOpen: false,
-    date: new Date().toISOString().split('T')[0],
+    date: todayStr(),
     entryToEdit: null,
   });
 
   const [depositModalState, setDepositModalState] = useState({
     isOpen: false,
-    date: new Date().toISOString().split('T')[0],
+    date: todayStr(),
     depositToEdit: null,
     suggestedAmount: 0,
   });
@@ -112,8 +113,7 @@ export default function App() {
 
   // 2. Fetch all required data
   const loadData = useCallback(async () => {
-    if (!user) return;
-    setDataLoading(true);
+    setLoadFailed(false);
     try {
       const [fetchedKnownAgents, fetchedEntries, fetchedRemittances] = await Promise.all([
         dataService.getKnownAgents(),
@@ -123,13 +123,15 @@ export default function App() {
       setKnownAgents(fetchedKnownAgents);
       setDailyEntries(fetchedEntries);
       setRemittanceEntries(fetchedRemittances);
+      setDataLoaded(true);
+      return { fetchedEntries, fetchedRemittances };
     } catch (err) {
       console.error('Failed to load hub data:', err);
-      addToast('Failed to sync latest hub data', 'error');
-    } finally {
-      setDataLoading(false);
+      setLoadFailed(true);
+      addToast('Could not load the latest data', 'error');
+      return null;
     }
-  }, [user]);
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -147,20 +149,13 @@ export default function App() {
     skipNextAutoLoadRef.current = true;
     setUser(loggedInUser);
 
-    const [fetchedKnownAgents, fetchedEntries, fetchedRemittances] = await Promise.all([
-      dataService.getKnownAgents(),
-      dataService.getDailyEntries(),
-      dataService.getRemittanceEntries(),
-    ]);
-    setKnownAgents(fetchedKnownAgents);
-    setDailyEntries(fetchedEntries);
-    setRemittanceEntries(fetchedRemittances);
+    const loaded = await loadData();
+    if (loaded) {
+      setPostLoginBalance(buildBalanceSnapshot(loaded.fetchedEntries, loaded.fetchedRemittances));
+      setPostLoginBalanceOpen(true);
+    }
 
-    const balanceSnapshot = buildBalanceSnapshot(fetchedEntries, fetchedRemittances);
-    setPostLoginBalance(balanceSnapshot);
-    setPostLoginBalanceOpen(true);
-
-    addToast(`Welcome, ${loggedInUser.name || 'Hub Manager'}!`);
+    addToast(`Welcome, ${loggedInUser.name || 'Hub Manager'}`);
 
     // Verify the user has data access (must be in allowed_managers table)
     try {
@@ -177,12 +172,16 @@ export default function App() {
   const handleEnterDemoMode = async () => {
     const demoUser = await dataService.enterDemoMode();
     setUser(demoUser);
-    addToast('Entered Offline Demo Mode (Local Storage Only)');
+    addToast('Demo mode on');
   };
 
   const handleLogout = async () => {
     await dataService.logout();
     setUser(null);
+    setDailyEntries([]);
+    setRemittanceEntries([]);
+    setDataLoaded(false);
+    setLoadFailed(false);
     setPostLoginBalanceOpen(false);
     setPostLoginBalance(null);
     addToast(`Signed out of ${HUB_CONFIG.HUB_NAME}`);
@@ -192,7 +191,7 @@ export default function App() {
   const handleOpenEntryModal = (date, entryToEdit = null) => {
     setEntryModalState({
       isOpen: true,
-      date: date || new Date().toISOString().split('T')[0],
+      date: date || todayStr(),
       entryToEdit,
     });
   };
@@ -216,21 +215,20 @@ export default function App() {
       });
     }
     await loadData();
-    addToast(isEdit ? `Shift entry for ${entryData.agent_name} updated!` : `Shift entry for ${entryData.agent_name} saved!`);
+    addToast(isEdit ? `Shift entry for ${entryData.agent_name} updated` : `Shift entry for ${entryData.agent_name} saved!`);
   };
 
   const handleDeleteDailyEntry = async (entryId, agentName = null, entryDate = null) => {
     // Immediate optimistic update
     setDailyEntries(prev => prev.filter(e => {
-      if (entryId && e.id === entryId) return false;
+      if (entryId) return e.id !== entryId;
       if (agentName && entryDate && e.agent_name === agentName && e.entry_date === entryDate) return false;
       return true;
     }));
 
     try {
       await dataService.deleteDailyEntry(entryId, agentName, entryDate);
-      const updated = await dataService.getDailyEntries();
-      setDailyEntries(updated);
+      await loadData();
       addToast('Entry removed from shift records');
     } catch (err) {
       console.error('Failed to delete shift entry:', err);
@@ -257,7 +255,7 @@ export default function App() {
     setDepositModalState({
       isOpen: true,
       tab: isTab ? tabOrDate : 'deposits',
-      date: !isTab && tabOrDate ? tabOrDate : new Date().toISOString().split('T')[0],
+      date: !isTab && tabOrDate ? tabOrDate : todayStr(),
       depositToEdit,
       suggestedAmount: Math.max(0, suggestedAmount),
     });
@@ -270,21 +268,20 @@ export default function App() {
   const handleSaveDeposit = async (depositData) => {
     await dataService.saveRemittanceEntry(depositData);
     await loadData();
-    addToast(`Bank deposit of ₹${depositData.cash_deposited.toLocaleString('en-IN')} recorded!`);
+    addToast(`Bank deposit of ₹${depositData.cash_deposited.toLocaleString('en-IN')} recorded`);
   };
 
   const handleDeleteDeposit = async (idOrDate, entryDate = null) => {
     // Immediate optimistic update
     setRemittanceEntries(prev => prev.filter(r => {
-      if (idOrDate && (r.id === idOrDate || r.entry_date === idOrDate)) return false;
+      if (idOrDate) return r.id !== idOrDate && r.entry_date !== idOrDate;
       if (entryDate && r.entry_date === entryDate) return false;
       return true;
     }));
 
     try {
       await dataService.deleteRemittanceEntry(idOrDate, entryDate);
-      const updated = await dataService.getRemittanceEntries();
-      setRemittanceEntries(updated);
+      await loadData();
       addToast('Deposit record deleted');
     } catch (err) {
       console.error('Failed to delete deposit record:', err);
@@ -297,15 +294,15 @@ export default function App() {
   const handleBulkImport = async (entriesList) => {
     const imported = await dataService.bulkImportDailyEntries(entriesList);
     await loadData();
-    addToast(`Successfully imported ${imported.length} shift entries!`);
+    addToast(`Successfully imported ${imported.length} shift entries`);
   };
 
   if (authLoading) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#0f172a', color: '#ffffff' }}>
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)', color: 'var(--text)' }}>
         <div style={{ textAlign: 'center' }}>
-          <div style={{ width: 40, height: 40, border: '3px solid #6366f1', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }}></div>
-          <p style={{ fontSize: '0.9rem', color: '#94a3b8' }}>Loading UT8 HUB Console...</p>
+          <div style={{ width: 40, height: 40, border: '3px solid var(--accent)', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }}></div>
+          <p style={{ fontSize: '0.9rem', color: 'var(--text-3)' }}>Loading UT8 HUB</p>
         </div>
         <style>{`@keyframes spin { 100% { transform: rotate(360deg); } }`}</style>
       </div>
@@ -335,24 +332,9 @@ export default function App() {
     <div className="app-container" style={{ paddingBottom: '24px' }}>
       {/* Explicit Offline Demo Mode Banner (Issue #1 requirement) */}
       {isDemoActive && (
-        <div style={{
-          background: 'linear-gradient(90deg, #b45309 0%, #d97706 100%)',
-          color: '#ffffff',
-          padding: '8px 16px',
-          fontSize: '0.8rem',
-          fontWeight: 700,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '8px',
-          letterSpacing: '0.01em',
-          boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
-          position: 'sticky',
-          top: 0,
-          zIndex: 50
-        }}>
-          <Database size={15} />
-          <span>Demo mode — no login required, data is local only (Supabase not connected)</span>
+        <div className="demo-banner">
+          <Database size={16} strokeWidth={1.5} />
+          <span>Demo mode: sample data, saved only in this browser</span>
         </div>
       )}
 
@@ -362,12 +344,18 @@ export default function App() {
         theme={theme}
         onToggleTheme={handleToggleTheme}
         onLogout={handleLogout}
-        onExportAll={() => exportAllDatesExcel(dailyEntries, remittanceEntries)}
       />
 
       {/* Main Unified Hub Dashboard */}
       <main className="main-content">
-        <CalendarView
+        {loadFailed && (
+          <div className="load-error" role="alert">
+            <span>{dataLoaded ? 'Could not refresh. These figures may be out of date.' : 'Could not load your records, so no balance is shown.'}</span>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={loadData}>Try again</button>
+          </div>
+        )}
+        {!dataLoaded && !loadFailed && <p className="loading-note" role="status">Loading your records</p>}
+        {dataLoaded && <CalendarView
           dailyEntries={dailyEntries}
           remittanceEntries={remittanceEntries}
           currentDate={selectedDateDetail}
@@ -376,7 +364,7 @@ export default function App() {
           onOpenDepositModal={(dateStr, vaultAmt) => handleOpenDepositModal(dateStr, vaultAmt)}
           onDeleteDailyEntry={handleDeleteDailyEntry}
           onDeleteDeposit={handleDeleteDeposit}
-        />
+        />}
       </main>
 
       {/* Date Detail Modal */}
@@ -446,52 +434,51 @@ export default function App() {
       {postLoginBalanceOpen && postLoginBalance && (
         <div className="modal-overlay" onClick={() => setPostLoginBalanceOpen(false)} style={{ zIndex: 80 }}>
           <div className="modal-card" onClick={e => e.stopPropagation()} style={{ maxWidth: '560px', width: 'calc(100% - 32px)' }}>
-            <div className="modal-header" style={{ background: 'linear-gradient(135deg, #0f172a 0%, #134e4a 100%)', color: '#ffffff' }}>
+            <div className="modal-header" style={{ background: 'var(--surface)' }}>
               <div>
-                <h3 className="modal-title" style={{ color: '#ffffff' }}>Current Balance in Hand</h3>
-                <p style={{ margin: '6px 0 0', fontSize: '0.82rem', color: 'rgba(255,255,255,0.78)' }}>
+                <h3 className="modal-title">Balance in hand</h3>
+                <p style={{ margin: '8px 0 0', fontSize: '0.82rem', color: 'var(--text-3)' }}>
                   Net in hand is shown after every login so the on-duty manager can settle it immediately.
                 </p>
               </div>
-              <button type="button" className="btn-icon" onClick={() => setPostLoginBalanceOpen(false)} style={{ color: '#ffffff' }}>
-                ×
+              <button type="button" className="btn-icon" onClick={() => setPostLoginBalanceOpen(false)} aria-label="Close"><X size={18} strokeWidth={1.5} />
               </button>
             </div>
 
-            <div className="modal-body" style={{ padding: '22px' }}>
-              <div style={{ display: 'grid', gap: '14px' }}>
-                <div style={{ padding: '16px', borderRadius: '14px', background: 'linear-gradient(135deg, #ecfeff 0%, #f0fdfa 100%)', border: '1px solid #99f6e4' }}>
-                  <div style={{ fontSize: '0.82rem', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#0f766e' }}>
+            <div className="modal-body" style={{ padding: '24px' }}>
+              <div style={{ display: 'grid', gap: '16px' }}>
+                <div style={{ padding: '16px', borderRadius: '14px', background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
+                  <div style={{ fontSize: '0.82rem', fontWeight: 500, color: 'var(--text)' }}>
                     Net in hand
                   </div>
-                  <div style={{ fontSize: '2rem', fontWeight: 800, color: '#0f172a', marginTop: '6px' }}>
+                  <div style={{ fontSize: '2rem', fontWeight: 500, color: 'var(--text)', marginTop: '8px' }}>
                     ₹{Math.abs(postLoginBalance.netInHand).toLocaleString('en-IN')}
                   </div>
-                  <div style={{ fontSize: '0.9rem', color: '#0f766e', marginTop: '6px', fontWeight: 600 }}>
+                  <div style={{ fontSize: '0.9rem', color: 'var(--text)', marginTop: '8px', fontWeight: 500 }}>
                     {postLoginBalance.statusLabel === 'Fully settled'
-                      ? 'All collections are fully settled.'
+                      ? 'All collections are fully settled'
                       : postLoginBalance.netInHand > 0
-                        ? 'Please settle this amount.'
-                        : 'This amount is already over deposited.'}
+                        ? 'Please settle this amount'
+                        : 'More has been deposited than collected'}
                   </div>
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '12px' }}>
-                  <div style={{ padding: '14px', borderRadius: '12px', background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                    <div style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: 700 }}>Total Collections</div>
-                    <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0f172a', marginTop: '6px' }}>
+                  <div style={{ padding: '16px', borderRadius: '12px', background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-3)', fontWeight: 500 }}>Total collections</div>
+                    <div style={{ fontSize: '1.1rem', fontWeight: 500, color: 'var(--text)', marginTop: '8px' }}>
                       ₹{postLoginBalance.totalSettled.toLocaleString('en-IN')}
                     </div>
                   </div>
-                  <div style={{ padding: '14px', borderRadius: '12px', background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                    <div style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: 700 }}>Bank Deposited</div>
-                    <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0f172a', marginTop: '6px' }}>
+                  <div style={{ padding: '16px', borderRadius: '12px', background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-3)', fontWeight: 500 }}>Bank deposited</div>
+                    <div style={{ fontSize: '1.1rem', fontWeight: 500, color: 'var(--text)', marginTop: '8px' }}>
                       ₹{postLoginBalance.totalDeposited.toLocaleString('en-IN')}
                     </div>
                   </div>
                 </div>
 
-                <div style={{ padding: '14px 16px', borderRadius: '12px', background: '#fff7ed', border: '1px solid #fdba74', color: '#9a3412', fontWeight: 700 }}>
+                <div style={{ padding: '16px 16px', borderRadius: '12px', background: 'var(--warn-bg)', border: '1px solid var(--warn-line)', color: 'var(--warn)', fontWeight: 500 }}>
                   {postLoginBalance.netInHand >= 0
                     ? `OG Vaibhav pay ₹${postLoginBalance.amountDue.toLocaleString('en-IN')}`
                     : `Over deposited by: ₹${postLoginBalance.amountDue.toLocaleString('en-IN')}`}

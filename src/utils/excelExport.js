@@ -1,6 +1,7 @@
 import * as XLSX from 'xlsx';
 import { calculateRiderSalary } from './formatters';
 import { HUB_CONFIG } from '../config/hubSettings';
+import { todayStr } from './ledger';
 
 /**
  * Downloads single date Excel sheet
@@ -181,7 +182,7 @@ export function exportAllDatesExcel(dailyEntries = [], remittanceEntries = []) {
       'Total Settled (₹)': row.settled,
       'Net Variance (₹)': row.variance,
       'Bank Deposited (₹)': row.deposited,
-      'Vault in Hand (₹)': Math.max(0, row.settled - row.deposited),
+      'Vault in Hand (₹)': row.settled - row.deposited,
     }));
 
   const wsDaily = XLSX.utils.json_to_sheet(dailyAggregateRows.length > 0 ? dailyAggregateRows : [
@@ -189,6 +190,6 @@ export function exportAllDatesExcel(dailyEntries = [], remittanceEntries = []) {
   ]);
   XLSX.utils.book_append_sheet(wb, wsDaily, 'Daily Aggregates');
 
-  const todayStr = new Date().toISOString().split('T')[0];
-  XLSX.writeFile(wb, `UT8_HUB_Complete_Ledger_${todayStr}.xlsx`);
+  const today = todayStr();
+  XLSX.writeFile(wb, `UT8_HUB_Complete_Ledger_${today}.xlsx`);
 }
