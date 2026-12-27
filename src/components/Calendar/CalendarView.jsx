@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { 
   ChevronLeft, 
   ChevronRight, 
@@ -11,6 +11,9 @@ import {
 import { formatINR, formatINRCompact, formatDate } from '../../utils/formatters';
 import { exportAllDatesExcel } from '../../utils/excelExport';
 import DenominationCalculator from '../Remittance/DenominationCalculator';
+import { Rolling, Rosette } from '../Common/Engraving';
+import { flyNotes, prefersReducedMotion } from '../../utils/motion';
+import { rupeesInWords } from '../../utils/words';
 import { getMonthTotals, getShortAndOver, todayStr } from '../../utils/ledger';
 
 const STATUS_LABELS = { balanced: 'Balanced', shortage: 'Short', surplus: 'Over' };
@@ -23,7 +26,8 @@ export default function CalendarView({
   onOpenWizard,
   onOpenDepositModal,
   onDeleteDailyEntry,
-  onDeleteDeposit
+  onDeleteDeposit,
+  introReady = true
 }) {
   // Calendar month state
   const [viewDate, setViewDate] = useState(() => {
@@ -37,17 +41,23 @@ export default function CalendarView({
   const currentMonthStr = `${year}-${String(month + 1).padStart(2, '0')}`;
   const monthName = viewDate.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
 
+  const [turnedBack, setTurnedBack] = useState(false);
+
   const handlePrevMonth = () => {
+    setTurnedBack(true);
     setViewDate(new Date(year, month - 1, 1));
   };
 
   const handleNextMonth = () => {
+    setTurnedBack(false);
     setViewDate(new Date(year, month + 1, 1));
   };
 
   const handleToday = () => {
     const today = new Date();
-    setViewDate(new Date(today.getFullYear(), today.getMonth(), 1));
+    const thisMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    setTurnedBack(thisMonth < viewDate);
+    setViewDate(thisMonth);
   };
 
   // Group entries by date
@@ -180,19 +190,63 @@ export default function CalendarView({
   const defaultDate = () => currentDate || todayStr();
   const vaultNote = cashInVault > 0 ? 'Still to be deposited' : cashInVault < 0 ? 'Deposited more than collected' : 'Fully deposited to bank';
 
+  const vaultRef = useRef(null);
+  const collectionsRef = useRef(null);
+  const depositsRef = useRef(null);
+  const gridRef = useRef(null);
+
+  // Opening moment: each day's takings fly off the sheet into the vault, once
+  const introDone = useRef(false);
+  useEffect(() => {
+    if (!introReady || introDone.current) return undefined;
+    const timer = setTimeout(() => {
+      introDone.current = true;
+      const days = gridRef.current?.querySelectorAll('.date-cell:not(.status-empty):not(.outside-month)') || [];
+      flyNotes([...days].slice(-16), vaultRef.current, Math.ceil(14 / Math.max(1, days.length)));
+    }, 900);
+    return () => clearTimeout(timer);
+  }, [introReady]);
+
+  // Later, money moves only when the records do: collections go in, deposits go out to the bank
+  const lastTotals = useRef(null);
+  useEffect(() => {
+    const collected = dailyEntries.reduce((sum, e) => sum + (Number(e.total_settled) || 0), 0);
+    const deposited = remittanceEntries.reduce((sum, r) => sum + (Number(r.cash_deposited) || 0), 0);
+    const last = lastTotals.current;
+    lastTotals.current = { collected, deposited };
+    if (!last) return;
+    if (collected > last.collected) flyNotes([collectionsRef.current], vaultRef.current, 12);
+    if (deposited > last.deposited) flyNotes([vaultRef.current], depositsRef.current, 12);
+  }, [dailyEntries, remittanceEntries]);
+
+  const tiltNote = (e) => {
+    if (e.pointerType !== 'mouse' || prefersReducedMotion()) return;
+    const box = vaultRef.current.getBoundingClientRect();
+    vaultRef.current.style.setProperty('--tilt-y', ((e.clientX - box.left) / box.width - 0.5) * 10);
+    vaultRef.current.style.setProperty('--tilt-x', (0.5 - (e.clientY - box.top) / box.height) * 8);
+  };
+  const levelNote = () => {
+    vaultRef.current.style.setProperty('--tilt-x', 0);
+    vaultRef.current.style.setProperty('--tilt-y', 0);
+  };
+
   return (
     <div className="calendar-view-container">
       {/* Month figures: the vault ledger leads, everything else supports it */}
-      <div className="kpi-grid">
+      <div className="vault-stage" onPointerMove={tiltNote} onPointerLeave={levelNote}>
         <button
+          ref={vaultRef}
           type="button"
           className="vault-card"
           onClick={() => onOpenDepositModal('deposits')}
           title="Record a deposit for the money in hand"
         >
+          <Rosette />
+          <span className="thread" aria-hidden="true"></span>
           <span className="vault-main">
             <span className="kpi-label">Net in-hand / vault</span>
-            <span className={`vault-value ${cashInVault < 0 ? 'negative' : ''}`}>{formatINR(cashInVault)}</span>
+            <span className={`vault-value ${cashInVault < 0 ? 'negative' : ''}`} style={{ '--length': formatINR(cashInVault).length }}><Rolling>{formatINR(cashInVault)}</Rolling></span>
+            <span className="vault-words">{rupeesInWords(cashInVault)}</span>
             <span className="kpi-subtext">{vaultNote}, {isCurrentMonth ? 'as of today' : `end of ${monthName}`}</span>
           </span>
           <span className="ledger">
@@ -214,33 +268,33 @@ export default function CalendarView({
             </span>
           </span>
         </button>
+      </div>
 
-        <div className="kpi-panel">
-          <button type="button" className="kpi-cell wide" onClick={() => onOpenDepositModal('collections')} title="View all collections">
-            <span className="kpi-label">Total collections</span>
-            <span className="kpi-value">{formatINR(totalSettled)}</span>
-            <span className="kpi-subtext">{formatINR(monthAggregates.onlinePayments)} online, {formatINR(monthAggregates.codCash)} cash</span>
-          </button>
-          <button type="button" className="kpi-cell wide" onClick={() => onOpenDepositModal('deposits')} title="View all bank deposits">
-            <span className="kpi-label">Bank deposited</span>
-            <span className="kpi-value">{formatINR(totalDepositAmount)}</span>
-            <span className="kpi-subtext">Deposits dated {shortMonth}</span>
-          </button>
-          <div className="kpi-cell">
-            <span className="kpi-label">Online payments</span>
-            <span className="kpi-value">{formatINR(monthAggregates.onlinePayments)}</span>
-            <span className="kpi-subtext">UPI, prepaid and QR</span>
-          </div>
-          <div className="kpi-cell">
-            <span className="kpi-label">Deliveries</span>
-            <span className="kpi-value">{monthAggregates.totalDeliveries.toLocaleString('en-IN')}</span>
-            <span className="kpi-subtext">Parcels delivered</span>
-          </div>
-          <div className="kpi-cell">
-            <span className="kpi-label">Net variance</span>
-            <span className={`kpi-value ${netVariance < 0 ? 'negative' : netVariance > 0 ? 'surplus' : ''}`}>{formatINR(netVariance)}</span>
-            <span className="kpi-subtext">{short || over ? `${formatINR(short)} short, ${formatINR(over)} over` : 'Fully reconciled'}</span>
-          </div>
+      <div className="kpi-panel">
+        <button ref={collectionsRef} type="button" className="kpi-cell wide" onClick={() => onOpenDepositModal('collections')} title="View all collections">
+          <span className="kpi-label">Total collections</span>
+          <span className="kpi-value"><Rolling>{formatINR(totalSettled)}</Rolling></span>
+          <span className="kpi-subtext">{formatINR(monthAggregates.onlinePayments)} online, {formatINR(monthAggregates.codCash)} cash</span>
+        </button>
+        <button ref={depositsRef} type="button" className="kpi-cell wide" onClick={() => onOpenDepositModal('deposits')} title="View all bank deposits">
+          <span className="kpi-label">Bank deposited</span>
+          <span className="kpi-value"><Rolling>{formatINR(totalDepositAmount)}</Rolling></span>
+          <span className="kpi-subtext">Deposits dated {shortMonth}</span>
+        </button>
+        <div className="kpi-cell">
+          <span className="kpi-label">Online payments</span>
+          <span className="kpi-value"><Rolling>{formatINR(monthAggregates.onlinePayments)}</Rolling></span>
+          <span className="kpi-subtext">UPI, prepaid and QR</span>
+        </div>
+        <div className="kpi-cell">
+          <span className="kpi-label">Deliveries</span>
+          <span className="kpi-value"><Rolling>{monthAggregates.totalDeliveries.toLocaleString('en-IN')}</Rolling></span>
+          <span className="kpi-subtext">Parcels delivered</span>
+        </div>
+        <div className="kpi-cell">
+          <span className="kpi-label">Net variance</span>
+          <span className={`kpi-value ${netVariance < 0 ? 'negative' : netVariance > 0 ? 'surplus' : ''}`}><Rolling>{formatINR(netVariance)}</Rolling></span>
+          <span className="kpi-subtext">{short || over ? `${formatINR(short)} short, ${formatINR(over)} over` : 'Fully reconciled'}</span>
         </div>
       </div>
 
@@ -270,7 +324,7 @@ export default function CalendarView({
       <div className="calendar-panel">
         <div className="calendar-header">
           <div className="month-navigator">
-            <h3 className="month-title">{monthName}</h3>
+            <h3 className="month-title"><span key={currentMonthStr}>{monthName}</span></h3>
             <button type="button" className="nav-btn" onClick={handlePrevMonth} title="Previous month" aria-label="Previous month">
               <ChevronLeft size={18} strokeWidth={1.5} />
             </button>
@@ -292,10 +346,10 @@ export default function CalendarView({
           {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => <span key={d}>{d}</span>)}
         </div>
 
-        <div className="calendar-grid">
+        <div key={currentMonthStr} ref={gridRef} className={`calendar-grid ${turnedBack ? 'back' : ''}`}>
           {calendarCells.map((cell, idx) => {
             if (cell.isOutside) {
-              return <div key={`outside-${idx}`} className="date-cell outside-month"></div>;
+              return <div key={`outside-${idx}`} className="date-cell outside-month" style={{ '--i': idx }}></div>;
             }
 
             return (
@@ -303,6 +357,7 @@ export default function CalendarView({
                 type="button"
                 key={cell.dateStr}
                 className={`date-cell status-${cell.status} ${cell.isToday ? 'is-today' : ''}`}
+                style={{ '--i': idx }}
                 onClick={() => onSelectDate(cell.dateStr)}
                 aria-label={`${formatDate(cell.dateStr, 'long')}${cell.isToday ? ', today' : ''}: ${cell.hasEntries ? `${formatINR(cell.daySettled)} collected, ${cell.variances.map(([type, amount]) => amount ? `${STATUS_LABELS[type]} ${formatINR(amount)}` : STATUS_LABELS[type]).join(', ')}` : 'no rider entries'}${cell.hasDeposits ? `, ${formatINR(cell.dayDeposited)} deposited` : ''}`}
               >

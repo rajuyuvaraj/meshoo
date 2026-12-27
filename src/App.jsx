@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Header from './components/Header';
 import LoginScreen from './components/Auth/LoginScreen';
@@ -10,6 +11,8 @@ import { dataService } from './services/dataService';
 import { isSupabaseConfigured } from './services/supabaseClient';
 import { HUB_CONFIG } from './config/hubSettings';
 import { CheckCircle2, AlertCircle, Database, X } from 'lucide-react';
+import { Lorry, Rolling } from './components/Common/Engraving';
+import { prefersReducedMotion } from './utils/motion';
 import { todayStr } from './utils/ledger';
 
 function buildBalanceSnapshot(dailyEntries = [], remittanceEntries = []) {
@@ -50,8 +53,17 @@ export default function App() {
     }
   }, [theme]);
 
-  const handleToggleTheme = () => {
-    setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
+  const handleToggleTheme = (e) => {
+    const toggle = () => setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
+    if (!document.startViewTransition || prefersReducedMotion()) {
+      toggle();
+      return;
+    }
+    // The new theme sweeps out from the switch
+    const box = e.currentTarget.getBoundingClientRect();
+    document.documentElement.style.setProperty('--sweep-x', `${box.left + box.width / 2}px`);
+    document.documentElement.style.setProperty('--sweep-y', `${box.top + box.height / 2}px`);
+    document.startViewTransition(() => flushSync(toggle));
   };
 
   // Authentication state
@@ -299,13 +311,7 @@ export default function App() {
 
   if (authLoading) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)', color: 'var(--text)' }}>
-        <div style={{ textAlign: 'center' }}>
-          <div style={{ width: 40, height: 40, border: '3px solid var(--accent)', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }}></div>
-          <p style={{ fontSize: '0.9rem', color: 'var(--text-3)' }}>Loading UT8 HUB</p>
-        </div>
-        <style>{`@keyframes spin { 100% { transform: rotate(360deg); } }`}</style>
-      </div>
+      <div className="loading" role="status"><Lorry />Loading UT8 HUB</div>
     );
   }
 
@@ -354,7 +360,7 @@ export default function App() {
             <button type="button" className="btn btn-secondary btn-sm" onClick={loadData}>Try again</button>
           </div>
         )}
-        {!dataLoaded && !loadFailed && <p className="loading-note" role="status">Loading your records</p>}
+        {!dataLoaded && !loadFailed && <div className="loading inline" role="status"><Lorry />Loading your records</div>}
         {dataLoaded && <CalendarView
           dailyEntries={dailyEntries}
           remittanceEntries={remittanceEntries}
@@ -364,6 +370,7 @@ export default function App() {
           onOpenDepositModal={(dateStr, vaultAmt) => handleOpenDepositModal(dateStr, vaultAmt)}
           onDeleteDailyEntry={handleDeleteDailyEntry}
           onDeleteDeposit={handleDeleteDeposit}
+          introReady={!postLoginBalanceOpen}
         />}
       </main>
 
@@ -447,12 +454,12 @@ export default function App() {
 
             <div className="modal-body" style={{ padding: '24px' }}>
               <div style={{ display: 'grid', gap: '16px' }}>
-                <div style={{ padding: '16px', borderRadius: '14px', background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
+                <div style={{ padding: '16px', borderRadius: '5px', background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
                   <div style={{ fontSize: '0.82rem', fontWeight: 500, color: 'var(--text)' }}>
                     Net in hand
                   </div>
-                  <div style={{ fontSize: '2rem', fontWeight: 500, color: 'var(--text)', marginTop: '8px' }}>
-                    ₹{Math.abs(postLoginBalance.netInHand).toLocaleString('en-IN')}
+                  <div style={{ fontFamily: 'var(--font-heading)', fontSize: '3rem', lineHeight: 1.2, color: 'var(--text)' }}>
+                    <Rolling>{`₹${Math.abs(postLoginBalance.netInHand).toLocaleString('en-IN')}`}</Rolling>
                   </div>
                   <div style={{ fontSize: '0.9rem', color: 'var(--text)', marginTop: '8px', fontWeight: 500 }}>
                     {postLoginBalance.statusLabel === 'Fully settled'
@@ -464,13 +471,13 @@ export default function App() {
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '12px' }}>
-                  <div style={{ padding: '16px', borderRadius: '12px', background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
+                  <div style={{ padding: '16px', borderRadius: '5px', background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-3)', fontWeight: 500 }}>Total collections</div>
                     <div style={{ fontSize: '1.1rem', fontWeight: 500, color: 'var(--text)', marginTop: '8px' }}>
                       ₹{postLoginBalance.totalSettled.toLocaleString('en-IN')}
                     </div>
                   </div>
-                  <div style={{ padding: '16px', borderRadius: '12px', background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
+                  <div style={{ padding: '16px', borderRadius: '5px', background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-3)', fontWeight: 500 }}>Bank deposited</div>
                     <div style={{ fontSize: '1.1rem', fontWeight: 500, color: 'var(--text)', marginTop: '8px' }}>
                       ₹{postLoginBalance.totalDeposited.toLocaleString('en-IN')}
@@ -478,7 +485,7 @@ export default function App() {
                   </div>
                 </div>
 
-                <div style={{ padding: '16px 16px', borderRadius: '12px', background: 'var(--warn-bg)', border: '1px solid var(--warn-line)', color: 'var(--warn)', fontWeight: 500 }}>
+                <div style={{ padding: '16px 16px', borderRadius: '5px', background: 'var(--warn-bg)', border: '1px solid var(--warn-line)', color: 'var(--warn)', fontWeight: 500 }}>
                   {postLoginBalance.netInHand >= 0
                     ? `OG Vaibhav pay ₹${postLoginBalance.amountDue.toLocaleString('en-IN')}`
                     : `Over deposited by: ₹${postLoginBalance.amountDue.toLocaleString('en-IN')}`}

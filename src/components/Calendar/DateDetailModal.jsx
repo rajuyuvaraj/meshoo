@@ -117,19 +117,19 @@ export default function DateDetailModal({
             gap: '12px',
             marginBottom: '20px'
           }}>
-            <div style={{ background: 'var(--surface-2)', padding: '12px 12px', borderRadius: '10px', border: '1px solid var(--line)' }}>
+            <div style={{ background: 'var(--surface-2)', padding: '12px 12px', borderRadius: '5px', border: '1px solid var(--line)' }}>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-3)', fontWeight: 500 }}>Riders</div>
               <div style={{ fontSize: '1.15rem', fontWeight: 500, color: 'var(--text)' }}>{dayStats.agentCount}</div>
             </div>
 
-            <div style={{ background: 'var(--surface-2)', padding: '12px 12px', borderRadius: '10px', border: '1px solid var(--line)' }}>
+            <div style={{ background: 'var(--surface-2)', padding: '12px 12px', borderRadius: '5px', border: '1px solid var(--line)' }}>
               <div style={{ fontSize: '0.75rem', color: 'var(--text)', fontWeight: 500 }}>Deliveries</div>
               <div style={{ fontSize: '1.15rem', fontWeight: 500, color: 'var(--text)' }}>
                 {dayStats.totalDelivered} <span style={{ fontSize: '0.75rem', color: 'var(--text-3)' }}>parcels</span>
               </div>
             </div>
 
-            <div style={{ background: 'var(--surface-2)', padding: '12px 12px', borderRadius: '10px', border: '1px solid var(--line)' }}>
+            <div style={{ background: 'var(--surface-2)', padding: '12px 12px', borderRadius: '5px', border: '1px solid var(--line)' }}>
               <div style={{ fontSize: '0.75rem', color: 'var(--text)', fontWeight: 500 }}>Total settled</div>
               <div style={{ fontSize: '1.15rem', fontWeight: 500, color: 'var(--text)' }}>{formatINR(dayStats.totalSettled)}</div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text)', marginTop: '2px' }}>
@@ -137,7 +137,7 @@ export default function DateDetailModal({
               </div>
             </div>
 
-            <div style={{ background: 'var(--surface-2)', padding: '12px 12px', borderRadius: '10px', border: '1px solid var(--line)' }}>
+            <div style={{ background: 'var(--surface-2)', padding: '12px 12px', borderRadius: '5px', border: '1px solid var(--line)' }}>
               <div style={{ fontSize: '0.75rem', color: 'var(--text)', fontWeight: 500 }}>Bank deposited</div>
               <div style={{ fontSize: '1.15rem', fontWeight: 500, color: 'var(--text)' }}>{formatINR(dayStats.totalDeposited)}</div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text)', marginTop: '2px' }}>Deposited to Bank</div>
@@ -146,7 +146,7 @@ export default function DateDetailModal({
             <div style={{ 
               background: dayStats.dayVaultBalance > 0 ? 'var(--warn-bg)' : 'var(--pos-bg)',
               padding: '12px 12px', 
-              borderRadius: '10px', 
+              borderRadius: '5px', 
               border: `1px solid ${dayStats.dayVaultBalance > 0 ? 'var(--warn-line)' : 'var(--pos-line)'}`
             }}>
               <div style={{ fontSize: '0.75rem', color: dayStats.dayVaultBalance > 0 ? 'var(--warn)' : 'var(--pos)', fontWeight: 500 }}>
@@ -181,7 +181,7 @@ export default function DateDetailModal({
                 textAlign: 'center',
                 padding: '24px 16px',
                 background: 'var(--surface-2)',
-                borderRadius: '10px',
+                borderRadius: '5px',
                 border: '1px dashed var(--line-strong)'
               }}>
                 <User size={28} color="var(--text-3)" style={{ margin: '0 auto 8px' }} />
@@ -373,7 +373,7 @@ export default function DateDetailModal({
               <div style={{
                 padding: '16px',
                 background: 'var(--surface-2)',
-                borderRadius: '10px',
+                borderRadius: '5px',
                 border: '1px dashed var(--line)',
                 display: 'flex',
                 alignItems: 'center',
@@ -390,7 +390,6 @@ export default function DateDetailModal({
 
                 <button
                   className="btn btn-primary btn-sm"
-                  style={{ background: 'var(--accent)', borderColor: 'var(--accent)' }}
                   onClick={() => onOpenDepositModal(dateStr, dayStats.dayVaultBalance)}
                 >
                   <Building2 size={14} />

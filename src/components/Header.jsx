@@ -1,5 +1,6 @@
 import React from 'react';
-import { Truck, LogOut, Moon, Sun } from 'lucide-react';
+import { LogOut, Moon, Sun } from 'lucide-react';
+import { Lorry } from './Common/Engraving';
 
 export default function Header({ user, onLogout, theme = 'light', onToggleTheme }) {
   const managerName = user?.name || user?.username || 'Manager';
@@ -10,7 +11,7 @@ export default function Header({ user, onLogout, theme = 'light', onToggleTheme 
     <header className="hub-header">
       <div className="header-inner">
         <div className="brand-section">
-          <Truck className="brand-mark" size={20} strokeWidth={1.75} />
+          <Lorry />
           <h1>UT8 HUB</h1>
           <span className="hub-tag">UT8-01</span>
         </div>

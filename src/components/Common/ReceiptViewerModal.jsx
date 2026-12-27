@@ -101,7 +101,7 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
           display: 'flex',
           flexDirection: 'column',
           backgroundColor: 'var(--surface)',
-          borderRadius: '16px',
+          borderRadius: '5px',
         }}
       >
         {/* Modal Header */}
@@ -118,7 +118,7 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
             <div style={{
               width: 38,
               height: 38,
-              borderRadius: '10px',
+              borderRadius: '5px',
               background: 'var(--surface-2)',
               display: 'flex',
               alignItems: 'center',
@@ -284,7 +284,7 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
               <iframe
                 src={receiptUrl}
                 title="Deposit Slip PDF"
-                style={{ width: '100%', height: '100%', minHeight: '380px', border: 'none', borderRadius: '8px' }}
+                style={{ width: '100%', height: '100%', minHeight: '380px', border: 'none', borderRadius: '5px' }}
               />
             ) : (
               <div style={{
@@ -305,7 +305,7 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
                     maxWidth: '100%',
                     maxHeight: '48vh',
                     objectFit: 'contain',
-                    borderRadius: '8px',
+                    borderRadius: '5px',
                     background: 'var(--surface)'
                   }}
                 />

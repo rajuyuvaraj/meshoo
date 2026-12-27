@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Truck, Lock, Mail, ArrowRight, AlertCircle, Eye, EyeOff, ShieldCheck, Database, Play } from 'lucide-react';
+import { Lock, Mail, ArrowRight, AlertCircle, Eye, EyeOff, ShieldCheck, Database, Play } from 'lucide-react';
+import { Lorry, Rosette } from '../Common/Engraving';
 import { isSupabaseConfigured } from '../../services/supabaseClient';
 
 export default function LoginScreen({ onLoginSuccess, onEnterDemoMode }) {
@@ -24,15 +25,15 @@ export default function LoginScreen({ onLoginSuccess, onEnterDemoMode }) {
 
   return (
     <div className="login-wrap">
-      <div className="login-card">
-        <div className="login-logo-wrap">
-          <div className="login-icon">
-            <Truck size={24} strokeWidth={1.75} color="var(--accent)" />
-          </div>
-          <h2 className="login-title">UT8 HUB Portal</h2>
-          <p className="login-subtitle">Rider collections and bank deposits</p>
-        </div>
+      <Rosette />
+      <Rosette />
+      <div>
+        <h1 className="login-title">UT8 HUB</h1>
+        <p className="login-subtitle">Rider collections and bank deposits</p>
+        <div className="login-lorry"><Lorry /></div>
+      </div>
 
+      <div className="login-card">
         {/* If Supabase is not configured, show prominent Demo Mode Notice (Issue #1) */}
         {!isSupabaseConfigured ? (
           <div style={{
@@ -40,7 +41,7 @@ export default function LoginScreen({ onLoginSuccess, onEnterDemoMode }) {
             border: '1px solid var(--warn-line)',
             color: 'var(--warn)',
             padding: '16px',
-            borderRadius: '12px',
+            borderRadius: '5px',
             marginBottom: '20px',
             textAlign: 'center'
           }}>
@@ -67,12 +68,12 @@ export default function LoginScreen({ onLoginSuccess, onEnterDemoMode }) {
         ) : (
           <>
             {error && (
-              <div style={{
+              <div role="alert" className="login-error" style={{
                 background: 'var(--neg-bg)',
                 border: '1px solid var(--neg-line)',
                 color: 'var(--neg)',
                 padding: '12px 16px',
-                borderRadius: '8px',
+                borderRadius: '5px',
                 fontSize: '0.85rem',
                 marginBottom: '16px',
                 display: 'flex',

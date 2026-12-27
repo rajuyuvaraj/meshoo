@@ -202,7 +202,7 @@ export default function RecordDepositModal({
               <div style={{
                 width: 36,
                 height: 36,
-                borderRadius: '8px',
+                borderRadius: '5px',
                 background: 'var(--surface-2)',
                 display: 'flex',
                 alignItems: 'center',
@@ -283,7 +283,7 @@ export default function RecordDepositModal({
                 border: '1px solid var(--neg-line)',
                 color: 'var(--neg)',
                 padding: '12px 16px',
-                borderRadius: '8px',
+                borderRadius: '5px',
                 fontSize: '0.85rem',
                 marginBottom: '16px',
                 display: 'flex',
@@ -305,7 +305,7 @@ export default function RecordDepositModal({
                   gap: '12px',
                   marginBottom: '20px'
                 }}>
-                  <div style={{ background: 'var(--surface-2)', padding: '12px 16px', borderRadius: '10px', border: '1px solid var(--line)' }}>
+                  <div style={{ background: 'var(--surface-2)', padding: '12px 16px', borderRadius: '5px', border: '1px solid var(--line)' }}>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text)', fontWeight: 500 }}>Total deposited</div>
                     <div style={{ fontSize: '1.25rem', fontWeight: 500, color: 'var(--text)', fontFamily: 'var(--font-heading)' }}>
                       {formatINR(aggregates.totalDeposited)}
@@ -313,7 +313,7 @@ export default function RecordDepositModal({
                     <div style={{ fontSize: '0.75rem', color: 'var(--text)' }}>{sortedDeposits.length} Deposit Transactions</div>
                   </div>
 
-                  <div style={{ background: 'var(--surface-2)', padding: '12px 16px', borderRadius: '10px', border: '1px solid var(--line)' }}>
+                  <div style={{ background: 'var(--surface-2)', padding: '12px 16px', borderRadius: '5px', border: '1px solid var(--line)' }}>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text)', fontWeight: 500 }}>Total collections</div>
                     <div style={{ fontSize: '1.25rem', fontWeight: 500, color: 'var(--text)', fontFamily: 'var(--font-heading)' }}>
                       {formatINR(aggregates.totalInHand)}
@@ -321,7 +321,7 @@ export default function RecordDepositModal({
                     <div style={{ fontSize: '0.75rem', color: 'var(--text)' }}>Online ({formatINR(aggregates.totalOnline)}) + Cash ({formatINR(aggregates.totalCash)})</div>
                   </div>
 
-                  <div style={{ background: aggregates.pendingVault > 0 ? 'var(--warn-bg)' : 'var(--pos-bg)', padding: '12px 16px', borderRadius: '10px', border: `1px solid ${aggregates.pendingVault > 0 ? 'var(--warn-line)' : 'var(--pos-line)'}` }}>
+                  <div style={{ background: aggregates.pendingVault > 0 ? 'var(--warn-bg)' : 'var(--pos-bg)', padding: '12px 16px', borderRadius: '5px', border: `1px solid ${aggregates.pendingVault > 0 ? 'var(--warn-line)' : 'var(--pos-line)'}` }}>
                     <div style={{ fontSize: '0.75rem', color: aggregates.pendingVault > 0 ? 'var(--warn)' : 'var(--pos)', fontWeight: 500 }}>Still to deposit</div>
                     <div style={{ fontSize: '1.25rem', fontWeight: 500, color: aggregates.pendingVault > 0 ? 'var(--warn)' : 'var(--pos)', fontFamily: 'var(--font-heading)' }}>
                       {formatINR(aggregates.pendingVault)}
@@ -336,7 +336,7 @@ export default function RecordDepositModal({
                 <div style={{
                   background: 'var(--surface)',
                   border: '1px solid var(--line)',
-                  borderRadius: '12px',
+                  borderRadius: '5px',
                   padding: '16px',
                   marginBottom: '20px',
                 }}>
@@ -385,7 +385,7 @@ export default function RecordDepositModal({
                       marginBottom: '16px',
                       padding: '12px',
                       background: isDragging ? 'var(--surface-2)' : 'var(--surface-2)',
-                      borderRadius: '8px',
+                      borderRadius: '5px',
                       border: isDragging ? '1.5px dashed var(--accent)' : '1px dashed var(--line-strong)',
                     }}
                     onDragOver={handleDragOver}
@@ -421,7 +421,7 @@ export default function RecordDepositModal({
                           gap: '12px',
                           padding: '16px',
                           background: 'var(--surface)',
-                          borderRadius: '8px',
+                          borderRadius: '5px',
                           border: '1px solid var(--line)',
                           color: 'var(--text)',
                           fontSize: '0.85rem',
@@ -449,7 +449,7 @@ export default function RecordDepositModal({
                             padding: '16px 12px',
                             background: isDragging ? 'var(--surface-3)' : 'var(--surface)',
                             border: isDragging ? '2px dashed var(--accent)' : '1.5px dashed var(--line-strong)',
-                            borderRadius: '8px',
+                            borderRadius: '5px',
                             cursor: 'pointer',
                             color: 'var(--text-2)',
                             textAlign: 'center'
@@ -475,7 +475,7 @@ export default function RecordDepositModal({
                           padding: '12px 16px',
                           background: 'var(--surface)',
                           border: '1px solid var(--pos-line)',
-                          borderRadius: '8px',
+                          borderRadius: '5px',
                         }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
                             {receiptFile.isPdf ? (
@@ -530,7 +530,7 @@ export default function RecordDepositModal({
                       <button
                         type="submit"
                         className="btn btn-primary"
-                        style={{ background: 'var(--accent)', borderColor: 'var(--accent)', height: '42px', padding: '0 24px', fontWeight: 500 }}
+                        style={{ height: '42px', padding: '0 24px', fontWeight: 500 }}
                         disabled={saving || processingFile}
                       >
                         <Save size={16} />
@@ -547,11 +547,11 @@ export default function RecordDepositModal({
                   </div>
 
                   {sortedDeposits.length === 0 ? (
-                    <div style={{ textAlign: 'center', padding: '24px', background: 'var(--surface-2)', borderRadius: '10px', border: '1px dashed var(--line-strong)', color: 'var(--text-3)' }}>
+                    <div style={{ textAlign: 'center', padding: '24px', background: 'var(--surface-2)', borderRadius: '5px', border: '1px dashed var(--line-strong)', color: 'var(--text-3)' }}>
                       No bank deposit transactions recorded yet.
                     </div>
                   ) : (
-                    <div className="table-container" style={{ border: '1px solid var(--line)', borderRadius: '10px' }}>
+                    <div className="table-container" style={{ border: '1px solid var(--line)', borderRadius: '5px' }}>
                       <table className="data-table">
                         <thead>
                           <tr>
@@ -698,7 +698,7 @@ export default function RecordDepositModal({
                   gap: '12px',
                   marginBottom: '20px'
                 }}>
-                  <div style={{ background: 'var(--surface-2)', padding: '12px 16px', borderRadius: '10px', border: '1px solid var(--line)' }}>
+                  <div style={{ background: 'var(--surface-2)', padding: '12px 16px', borderRadius: '5px', border: '1px solid var(--line)' }}>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text)', fontWeight: 500 }}>Total collections</div>
                     <div style={{ fontSize: '1.25rem', fontWeight: 500, color: 'var(--text)', fontFamily: 'var(--font-heading)' }}>
                       {formatINR(aggregates.totalInHand)}
@@ -706,7 +706,7 @@ export default function RecordDepositModal({
                     <div style={{ fontSize: '0.75rem', color: 'var(--text)' }}>{sortedCollections.length} Shift Transactions</div>
                   </div>
 
-                  <div style={{ background: 'var(--pos-bg)', padding: '12px 16px', borderRadius: '10px', border: '1px solid var(--pos-line)' }}>
+                  <div style={{ background: 'var(--pos-bg)', padding: '12px 16px', borderRadius: '5px', border: '1px solid var(--pos-line)' }}>
                     <div style={{ fontSize: '0.75rem', color: 'var(--pos)', fontWeight: 500 }}>Online UPI</div>
                     <div style={{ fontSize: '1.25rem', fontWeight: 500, color: 'var(--pos)', fontFamily: 'var(--font-heading)' }}>
                       {formatINR(aggregates.totalOnline)}
@@ -714,7 +714,7 @@ export default function RecordDepositModal({
                     <div style={{ fontSize: '0.75rem', color: 'var(--pos)' }}>Prepaid / QR</div>
                   </div>
 
-                  <div style={{ background: 'var(--warn-bg)', padding: '12px 16px', borderRadius: '10px', border: '1px solid var(--warn-line)' }}>
+                  <div style={{ background: 'var(--warn-bg)', padding: '12px 16px', borderRadius: '5px', border: '1px solid var(--warn-line)' }}>
                     <div style={{ fontSize: '0.75rem', color: 'var(--warn)', fontWeight: 500 }}>Cash (FE)</div>
                     <div style={{ fontSize: '1.25rem', fontWeight: 500, color: 'var(--warn)', fontFamily: 'var(--font-heading)' }}>
                       {formatINR(aggregates.totalCash)}
@@ -730,11 +730,11 @@ export default function RecordDepositModal({
                   </div>
 
                   {sortedCollections.length === 0 ? (
-                    <div style={{ textAlign: 'center', padding: '24px', background: 'var(--surface-2)', borderRadius: '10px', border: '1px dashed var(--line-strong)', color: 'var(--text-3)' }}>
+                    <div style={{ textAlign: 'center', padding: '24px', background: 'var(--surface-2)', borderRadius: '5px', border: '1px dashed var(--line-strong)', color: 'var(--text-3)' }}>
                       No shift collection transactions recorded yet.
                     </div>
                   ) : (
-                    <div className="table-container" style={{ border: '1px solid var(--line)', borderRadius: '10px' }}>
+                    <div className="table-container" style={{ border: '1px solid var(--line)', borderRadius: '5px' }}>
                       <table className="data-table">
                         <thead>
                           <tr>

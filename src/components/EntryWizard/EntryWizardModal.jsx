@@ -146,7 +146,7 @@ export default function EntryWizardModal({
                 border: '1px solid var(--neg-line)',
                 color: 'var(--neg)',
                 padding: '12px 16px',
-                borderRadius: '8px',
+                borderRadius: '5px',
                 fontSize: '0.85rem',
                 marginBottom: '16px',
                 display: 'flex',
@@ -159,7 +159,7 @@ export default function EntryWizardModal({
             )}
 
             {/* 1. AGENT & SHIFT DETAILS */}
-            <div style={{ background: 'var(--surface-2)', padding: '16px', borderRadius: '12px', border: '1px solid var(--line)', marginBottom: '20px' }}>
+            <div style={{ background: 'var(--surface-2)', padding: '16px', borderRadius: '5px', border: '1px solid var(--line)', marginBottom: '20px' }}>
               <h4 style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-2)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <User size={15} color="var(--text)" />
                 <span>Rider and shift</span>
@@ -224,7 +224,7 @@ export default function EntryWizardModal({
             </div>
 
             {/* 2. DELIVERY VOLUME (Total Delivered Parcels only) */}
-            <div style={{ background: 'var(--surface-2)', padding: '16px', borderRadius: '12px', border: '1px solid var(--line)', marginBottom: '20px' }}>
+            <div style={{ background: 'var(--surface-2)', padding: '16px', borderRadius: '5px', border: '1px solid var(--line)', marginBottom: '20px' }}>
               <h4 style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Package size={15} color="var(--text)" />
                 <span>Deliveries</span>
@@ -244,7 +244,7 @@ export default function EntryWizardModal({
             </div>
 
             {/* 3. SHIFT COLLECTIONS & CASH HANDOVER (COD Cash App -> Online -> Cash Collected by FE) */}
-            <div style={{ background: 'var(--surface-2)', padding: '16px', borderRadius: '12px', border: '1px solid var(--line)', marginBottom: '20px' }}>
+            <div style={{ background: 'var(--surface-2)', padding: '16px', borderRadius: '5px', border: '1px solid var(--line)', marginBottom: '20px' }}>
               <h4 style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <CreditCard size={15} color="var(--text)" />
                 <span>Collections</span>
@@ -318,28 +318,28 @@ export default function EntryWizardModal({
             </div>
 
             {/* 4. SETTLEMENT & RECONCILIATION SUMMARY */}
-            <div style={{ background: 'var(--surface)', borderRadius: '12px', border: '1px solid var(--line)', padding: '16px' }}>
+            <div style={{ background: 'var(--surface)', borderRadius: '5px', border: '1px solid var(--line)', padding: '16px' }}>
               <h4 style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-2)', marginBottom: '12px' }}>
                 Settlement
               </h4>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '12px' }}>
-                <div style={{ background: 'var(--surface-2)', padding: '12px 12px', borderRadius: '8px', border: '1px solid var(--line)' }}>
+                <div style={{ background: 'var(--surface-2)', padding: '12px 12px', borderRadius: '5px', border: '1px solid var(--line)' }}>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-3)' }}>COD App Target</div>
                   <div style={{ fontSize: '1.05rem', fontWeight: 500, color: 'var(--text)' }}>{formatINR(reportedCodCash)}</div>
                 </div>
 
-                <div style={{ background: 'var(--surface-2)', padding: '12px 12px', borderRadius: '8px', border: '1px solid var(--line)' }}>
+                <div style={{ background: 'var(--surface-2)', padding: '12px 12px', borderRadius: '5px', border: '1px solid var(--line)' }}>
                   <div style={{ fontSize: '0.75rem', color: 'var(--pos)' }}>Online UPI</div>
                   <div style={{ fontSize: '1.05rem', fontWeight: 500, color: 'var(--pos)' }}>{formatINR(onlineReceived)}</div>
                 </div>
 
-                <div style={{ background: 'var(--surface-2)', padding: '12px 12px', borderRadius: '8px', border: '1px solid var(--line)' }}>
+                <div style={{ background: 'var(--surface-2)', padding: '12px 12px', borderRadius: '5px', border: '1px solid var(--line)' }}>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text)' }}>Cash by FE</div>
                   <div style={{ fontSize: '1.05rem', fontWeight: 500, color: 'var(--text)' }}>{formatINR(cashCollectedByFE)}</div>
                 </div>
 
-                <div style={{ background: 'var(--surface-2)', padding: '12px 12px', borderRadius: '8px', border: '1px solid var(--line)' }}>
+                <div style={{ background: 'var(--surface-2)', padding: '12px 12px', borderRadius: '5px', border: '1px solid var(--line)' }}>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text)', fontWeight: 500 }}>Total In-Hand (Settled)</div>
                   <div style={{ fontSize: '1.05rem', fontWeight: 500, color: 'var(--text)' }}>{formatINR(totalSettled)}</div>
                 </div>
@@ -347,7 +347,7 @@ export default function EntryWizardModal({
                 <div style={{ 
                   background: cashVariance < 0 ? 'var(--neg-bg)' : cashVariance > 0 ? 'var(--warn-bg)' : 'var(--pos-bg)',
                   padding: '12px 12px', 
-                  borderRadius: '8px', 
+                  borderRadius: '5px', 
                   border: `1px solid ${cashVariance < 0 ? 'var(--neg-line)' : cashVariance > 0 ? 'var(--warn-line)' : 'var(--pos-line)'}`
                 }}>
                   <div style={{ 
@@ -371,7 +371,7 @@ export default function EntryWizardModal({
             {/* 5. RIDER SALARY PAYOUT */}
             <div style={{
               background: 'var(--surface-2)',
-              borderRadius: '12px',
+              borderRadius: '5px',
               border: '1px solid var(--line)',
               padding: '16px',
               marginTop: '16px',
@@ -388,7 +388,7 @@ export default function EntryWizardModal({
                   <div style={{
                     width: 38,
                     height: 38,
-                    borderRadius: '8px',
+                    borderRadius: '5px',
                     background: formData.salary_paid ? 'var(--pos-bg)' : 'var(--warn-bg)',
                     color: formData.salary_paid ? 'var(--pos)' : 'var(--warn)',
                     display: 'flex',
@@ -414,7 +414,7 @@ export default function EntryWizardModal({
                     onClick={() => setFormData(prev => ({ ...prev, salary_paid: false }))}
                     style={{
                       padding: '8px 16px',
-                      borderRadius: '8px',
+                      borderRadius: '5px',
                       border: !formData.salary_paid ? '2px solid var(--warn-line)' : '1px solid var(--line-strong)',
                       background: !formData.salary_paid ? 'var(--warn-bg)' : 'var(--surface)',
                       color: !formData.salary_paid ? 'var(--warn)' : 'var(--text-3)',
@@ -435,7 +435,7 @@ export default function EntryWizardModal({
                     onClick={() => setFormData(prev => ({ ...prev, salary_paid: true }))}
                     style={{
                       padding: '8px 16px',
-                      borderRadius: '8px',
+                      borderRadius: '5px',
                       border: formData.salary_paid ? '2px solid var(--accent)' : '1px solid var(--line-strong)',
                       background: formData.salary_paid ? 'var(--pos-bg)' : 'var(--surface)',
                       color: formData.salary_paid ? 'var(--pos)' : 'var(--text-3)',
@@ -457,7 +457,7 @@ export default function EntryWizardModal({
               <div style={{
                 background: 'var(--surface)',
                 border: '1px solid var(--line)',
-                borderRadius: '8px',
+                borderRadius: '5px',
                 padding: '12px 16px',
                 display: 'flex',
                 alignItems: 'center',

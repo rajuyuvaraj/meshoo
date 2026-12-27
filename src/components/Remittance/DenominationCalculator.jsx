@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { RotateCcw, Copy, Check, Save } from 'lucide-react';
 import { formatINR } from '../../utils/formatters';
+import { Rolling } from '../Common/Engraving';
 import { dataService } from '../../services/dataService';
 
 const DEFAULT_COUNTS = {
@@ -177,6 +178,7 @@ export default function DenominationCalculator() {
     setTimeout(() => setCopied(false), 2500);
   };
 
+  const piecesPerSlip = Math.max(1, Math.ceil(Math.max(...calculations.rowDetails.map(row => row.count)) / 20));
   const hasTarget = Boolean(counts.totalCollection);
   const difference = calculations.pendingDifference;
   const diffTone = !hasTarget ? '' : difference < 0 ? 'negative' : difference > 0 ? 'surplus' : 'positive';
@@ -251,6 +253,19 @@ export default function DenominationCalculator() {
         </table>
 
         <div className="tally-summary">
+          <div className="piles" aria-hidden="true">
+            {calculations.rowDetails.map(row => (
+              <div key={row.value} className="pile">
+                <div className="pile-slips">
+                  {Array.from({ length: Math.ceil(row.count / piecesPerSlip) }, (_, i) => (
+                    <span key={i} className={`money slip ${row.type} v${row.value}`} style={{ animationDelay: `${i * 25}ms` }} />
+                  ))}
+                </div>
+                <span className="pile-label">{row.value}</span>
+              </div>
+            ))}
+          </div>
+          {piecesPerSlip > 1 && <p className="panel-sub">Each strip in the piles is up to {piecesPerSlip} pieces</p>}
           <div className="tally-line">
             <span>Notes and coins<span className="panel-sub">{calculations.totalNotesCount} notes, {calculations.totalCoinsCount} coins</span></span>
             <span>{formatINR(calculations.totalPhysicalCash)}</span>
@@ -271,7 +286,7 @@ export default function DenominationCalculator() {
           </label>
           <div className="tally-total">
             <span>Total cash and online</span>
-            <span className="tally-total-value">{formatINR(calculations.totalCash)}</span>
+            <span className="tally-total-value"><Rolling>{formatINR(calculations.totalCash)}</Rolling></span>
           </div>
           <label className="tally-line">
             <span>Expected collection</span>
