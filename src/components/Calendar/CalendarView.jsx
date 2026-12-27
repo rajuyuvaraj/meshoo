@@ -89,6 +89,7 @@ export default function CalendarView({
     let totalSettled = 0;
     let netVariance = 0;
     let totalDepositAmount = 0;
+    let broughtForward = 0; // undeposited balance from all earlier months
 
     dailyEntries.forEach(e => {
       if (e.entry_date && e.entry_date.startsWith(currentMonthStr)) {
@@ -97,23 +98,29 @@ export default function CalendarView({
         codCash += Number(e.actual_cash_tally) || 0;
         totalSettled += Number(e.total_settled) || 0;
         netVariance += Number(e.cash_variance) || 0;
+      } else if (e.entry_date && e.entry_date < currentMonthStr) {
+        broughtForward += Number(e.total_settled) || 0;
       }
     });
 
     remittanceEntries.forEach(r => {
       if (r.entry_date && r.entry_date.startsWith(currentMonthStr)) {
         totalDepositAmount += Number(r.cash_deposited) || 0;
+      } else if (r.entry_date && r.entry_date < currentMonthStr) {
+        broughtForward -= Number(r.cash_deposited) || 0;
       }
     });
 
-    // Vault balance includes both Cash and Online collections minus Bank Deposited
-    const cashInVault = totalSettled - totalDepositAmount;
+    // Running vault balance at the end of the viewed month: balance brought forward
+    // plus Cash and Online collections minus Bank Deposited
+    const cashInVault = broughtForward + totalSettled - totalDepositAmount;
 
     return {
       totalDeliveries,
       onlinePayments,
       codCash,
       totalDepositAmount,
+      broughtForward,
       cashInVault,
       totalSettled,
       netVariance,
@@ -250,7 +257,7 @@ export default function CalendarView({
         <div 
           className="kpi-card cash" 
           style={{ cursor: 'pointer' }}
-          onClick={() => onOpenDepositModal('collections', monthAggregates.cashInVault)}
+          onClick={() => onOpenDepositModal('collections')}
           title="Click to view all collections"
         >
           <div className="kpi-label">
@@ -264,7 +271,7 @@ export default function CalendarView({
         <div 
           className="kpi-card deposit" 
           style={{ cursor: 'pointer' }}
-          onClick={() => onOpenDepositModal('deposits', monthAggregates.cashInVault)}
+          onClick={() => onOpenDepositModal('deposits')}
           title="Click to view all bank deposit transactions & record deposit"
         >
           <div className="kpi-label">
@@ -280,7 +287,7 @@ export default function CalendarView({
         <div 
           className={`kpi-card ${monthAggregates.cashInVault > 0 ? 'cash' : 'balanced'}`} 
           style={{ cursor: 'pointer' }}
-          onClick={() => onOpenDepositModal('deposits', monthAggregates.cashInVault)}
+          onClick={() => onOpenDepositModal('deposits')}
           title="Click to record deposit for pending vault cash"
         >
           <div className="kpi-label">
@@ -291,7 +298,7 @@ export default function CalendarView({
             {formatINR(monthAggregates.cashInVault)}
           </div>
           <div className="kpi-subtext">
-            {monthAggregates.cashInVault > 0 ? `Total Collections (${formatINR(monthAggregates.totalSettled)}) − Deposited (${formatINR(monthAggregates.totalDepositAmount)})` : monthAggregates.cashInVault < 0 ? 'Deposited more than collected' : 'Fully deposited to bank'}
+            {monthAggregates.broughtForward !== 0 ? `Previous months (${formatINR(monthAggregates.broughtForward)}) + Collections (${formatINR(monthAggregates.totalSettled)}) − Deposited (${formatINR(monthAggregates.totalDepositAmount)})` : monthAggregates.cashInVault > 0 ? `Total Collections (${formatINR(monthAggregates.totalSettled)}) − Deposited (${formatINR(monthAggregates.totalDepositAmount)})` : monthAggregates.cashInVault < 0 ? 'Deposited more than collected' : 'Fully deposited to bank'}
           </div>
         </div>
 
@@ -347,7 +354,7 @@ export default function CalendarView({
           <button
             className="btn btn-secondary"
             style={{ background: '#f0fdfa', borderColor: '#99f6e4', color: '#0f766e' }}
-            onClick={() => onOpenDepositModal(currentDate || new Date().toISOString().split('T')[0], monthAggregates.cashInVault)}
+            onClick={() => onOpenDepositModal(currentDate || new Date().toISOString().split('T')[0])}
           >
             <Building2 size={16} color="#0d9488" />
             <span>+ Record Bank Deposit</span>
