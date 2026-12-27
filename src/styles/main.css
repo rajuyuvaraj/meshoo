@@ -163,6 +163,22 @@ a {
   border-bottom: 1px solid var(--warn-line);
 }
 
+.load-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border: 1px solid var(--neg-line);
+  border-radius: 12px;
+  background: var(--neg-bg);
+  color: var(--neg);
+}
+
+.loading-note { color: var(--text-3); }
+
 .hub-header {
   position: sticky;
   top: 0;

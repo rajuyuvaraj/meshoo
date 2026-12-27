@@ -11,7 +11,7 @@ import {
 import { formatINR, formatINRCompact, formatDate } from '../../utils/formatters';
 import { exportAllDatesExcel } from '../../utils/excelExport';
 import DenominationCalculator from '../Remittance/DenominationCalculator';
-import { getMonthTotals, todayStr } from '../../utils/ledger';
+import { getMonthTotals, getShortAndOver, todayStr } from '../../utils/ledger';
 
 const STATUS_LABELS = { balanced: 'Balanced', shortage: 'Short', surplus: 'Over' };
 
@@ -101,16 +101,14 @@ export default function CalendarView({
 
       let status = 'empty';
       let daySettled = 0;
-      let dayVariance = 0;
+      let short = 0;
+      let over = 0;
       let dayDeposited = 0;
 
       if (hasEntries) {
         daySettled = dayEntries.reduce((sum, e) => sum + (Number(e.total_settled) || 0), 0);
-        dayVariance = dayEntries.reduce((sum, e) => sum + (Number(e.cash_variance) || 0), 0);
-
-        if (dayVariance === 0) status = 'balanced';
-        else if (dayVariance < 0) status = 'shortage';
-        else status = 'surplus';
+        ({ short, over } = getShortAndOver(dayEntries));
+        status = short > 0 ? 'shortage' : over > 0 ? 'surplus' : 'balanced';
       }
 
       if (hasDeposits) {
@@ -127,7 +125,11 @@ export default function CalendarView({
         agentCount: dayEntries.length,
         status,
         daySettled,
-        dayVariance,
+        variances: [
+          ...(short > 0 ? [['shortage', short]] : []),
+          ...(over > 0 ? [['surplus', over]] : []),
+          ...(status === 'balanced' ? [['balanced', 0]] : []),
+        ],
         dayDeposited,
       });
     }
@@ -171,7 +173,7 @@ export default function CalendarView({
     return list.sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 8);
   }, [dailyEntries, remittanceEntries]);
 
-  const { broughtForward, totalSettled, totalDepositAmount, cashInVault, netVariance } = monthAggregates;
+  const { broughtForward, totalSettled, totalDepositAmount, cashInVault, netVariance, short, over } = monthAggregates;
   const shortMonth = viewDate.toLocaleDateString('en-IN', { month: 'long' });
   const now = new Date();
   const isCurrentMonth = year === now.getFullYear() && month === now.getMonth();
@@ -237,7 +239,7 @@ export default function CalendarView({
           <div className="kpi-cell">
             <span className="kpi-label">Net variance</span>
             <span className={`kpi-value ${netVariance < 0 ? 'negative' : netVariance > 0 ? 'surplus' : ''}`}>{formatINR(netVariance)}</span>
-            <span className="kpi-subtext">{netVariance === 0 ? 'Fully reconciled' : netVariance < 0 ? 'Net shortage' : 'Net surplus'}</span>
+            <span className="kpi-subtext">{short || over ? `${formatINR(short)} short, ${formatINR(over)} over` : 'Fully reconciled'}</span>
           </div>
         </div>
       </div>
@@ -302,7 +304,7 @@ export default function CalendarView({
                 key={cell.dateStr}
                 className={`date-cell status-${cell.status} ${cell.isToday ? 'is-today' : ''}`}
                 onClick={() => onSelectDate(cell.dateStr)}
-                aria-label={`${formatDate(cell.dateStr, 'long')}${cell.isToday ? ', today' : ''}: ${cell.hasEntries ? `${formatINR(cell.daySettled)} collected, ${STATUS_LABELS[cell.status]} ${formatINR(cell.dayVariance)}` : 'no rider entries'}${cell.hasDeposits ? `, ${formatINR(cell.dayDeposited)} deposited` : ''}`}
+                aria-label={`${formatDate(cell.dateStr, 'long')}${cell.isToday ? ', today' : ''}: ${cell.hasEntries ? `${formatINR(cell.daySettled)} collected, ${cell.variances.map(([type, amount]) => amount ? `${STATUS_LABELS[type]} ${formatINR(amount)}` : STATUS_LABELS[type]).join(', ')}` : 'no rider entries'}${cell.hasDeposits ? `, ${formatINR(cell.dayDeposited)} deposited` : ''}`}
               >
                 <span className="date-cell-header">
                   <span className="date-num">{cell.dayNum}</span>
@@ -319,11 +321,13 @@ export default function CalendarView({
                           <span className="full">{formatINR(cell.daySettled)}</span>
                           <span className="compact">{formatINRCompact(cell.daySettled)}</span>
                         </span>
-                        <span className={`date-status ${cell.status}`}>
-                          <span className={`status-dot ${cell.status}`}></span>
-                          <span className="full">{STATUS_LABELS[cell.status]}</span>
-                          {cell.dayVariance !== 0 && <span>{formatINR(Math.abs(cell.dayVariance))}</span>}
-                        </span>
+                        {cell.variances.map(([type, amount]) => (
+                          <span key={type} className={`date-status ${type}`}>
+                            <span className={`status-dot ${type}`}></span>
+                            <span className="full">{STATUS_LABELS[type]}</span>
+                            {amount > 0 && <span>{formatINR(amount)}</span>}
+                          </span>
+                        ))}
                       </>
                     )}
                     {cell.hasDeposits && (

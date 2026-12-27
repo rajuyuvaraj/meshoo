@@ -3,6 +3,18 @@ export function todayStr(now = new Date()) {
   return now.toLocaleDateString('sv-SE');
 }
 
+/** Short and over amounts kept apart, so one rider's surplus never hides another's shortage. */
+export function getShortAndOver(entries) {
+  let short = 0;
+  let over = 0;
+  entries.forEach(e => {
+    const variance = Number(e.cash_variance) || 0;
+    if (variance < 0) short -= variance;
+    else over += variance;
+  });
+  return { short, over };
+}
+
 /** Totals for one month (YYYY-MM), plus the vault balance carried through to its end. */
 export function getMonthTotals(dailyEntries, remittanceEntries, monthStr) {
   let totalDeliveries = 0;
@@ -37,6 +49,8 @@ export function getMonthTotals(dailyEntries, remittanceEntries, monthStr) {
   // plus Cash and Online collections minus Bank Deposited
   const cashInVault = broughtForward + totalSettled - totalDepositAmount;
 
+  const { short, over } = getShortAndOver(dailyEntries.filter(e => e.entry_date?.startsWith(monthStr)));
+
   return {
     totalDeliveries,
     onlinePayments,
@@ -46,5 +60,7 @@ export function getMonthTotals(dailyEntries, remittanceEntries, monthStr) {
     cashInVault,
     totalSettled,
     netVariance,
+    short,
+    over,
   };
 }

@@ -62,7 +62,8 @@ export default function App() {
   const [knownAgents, setKnownAgents] = useState([]);
   const [dailyEntries, setDailyEntries] = useState([]);
   const [remittanceEntries, setRemittanceEntries] = useState([]);
-  const [dataLoading, setDataLoading] = useState(false);
+  const [dataLoaded, setDataLoaded] = useState(false); // false until one full load succeeds
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // Modal / Interaction states
   const [selectedDateDetail, setSelectedDateDetail] = useState(null);
@@ -112,8 +113,7 @@ export default function App() {
 
   // 2. Fetch all required data
   const loadData = useCallback(async () => {
-    if (!user) return;
-    setDataLoading(true);
+    setLoadFailed(false);
     try {
       const [fetchedKnownAgents, fetchedEntries, fetchedRemittances] = await Promise.all([
         dataService.getKnownAgents(),
@@ -123,13 +123,15 @@ export default function App() {
       setKnownAgents(fetchedKnownAgents);
       setDailyEntries(fetchedEntries);
       setRemittanceEntries(fetchedRemittances);
+      setDataLoaded(true);
+      return { fetchedEntries, fetchedRemittances };
     } catch (err) {
       console.error('Failed to load hub data:', err);
-      addToast('Failed to sync latest hub data', 'error');
-    } finally {
-      setDataLoading(false);
+      setLoadFailed(true);
+      addToast('Could not load the latest data', 'error');
+      return null;
     }
-  }, [user]);
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -147,18 +149,11 @@ export default function App() {
     skipNextAutoLoadRef.current = true;
     setUser(loggedInUser);
 
-    const [fetchedKnownAgents, fetchedEntries, fetchedRemittances] = await Promise.all([
-      dataService.getKnownAgents(),
-      dataService.getDailyEntries(),
-      dataService.getRemittanceEntries(),
-    ]);
-    setKnownAgents(fetchedKnownAgents);
-    setDailyEntries(fetchedEntries);
-    setRemittanceEntries(fetchedRemittances);
-
-    const balanceSnapshot = buildBalanceSnapshot(fetchedEntries, fetchedRemittances);
-    setPostLoginBalance(balanceSnapshot);
-    setPostLoginBalanceOpen(true);
+    const loaded = await loadData();
+    if (loaded) {
+      setPostLoginBalance(buildBalanceSnapshot(loaded.fetchedEntries, loaded.fetchedRemittances));
+      setPostLoginBalanceOpen(true);
+    }
 
     addToast(`Welcome, ${loggedInUser.name || 'Hub Manager'}`);
 
@@ -183,6 +178,10 @@ export default function App() {
   const handleLogout = async () => {
     await dataService.logout();
     setUser(null);
+    setDailyEntries([]);
+    setRemittanceEntries([]);
+    setDataLoaded(false);
+    setLoadFailed(false);
     setPostLoginBalanceOpen(false);
     setPostLoginBalance(null);
     addToast(`Signed out of ${HUB_CONFIG.HUB_NAME}`);
@@ -229,8 +228,7 @@ export default function App() {
 
     try {
       await dataService.deleteDailyEntry(entryId, agentName, entryDate);
-      const updated = await dataService.getDailyEntries();
-      setDailyEntries(updated);
+      await loadData();
       addToast('Entry removed from shift records');
     } catch (err) {
       console.error('Failed to delete shift entry:', err);
@@ -283,8 +281,7 @@ export default function App() {
 
     try {
       await dataService.deleteRemittanceEntry(idOrDate, entryDate);
-      const updated = await dataService.getRemittanceEntries();
-      setRemittanceEntries(updated);
+      await loadData();
       addToast('Deposit record deleted');
     } catch (err) {
       console.error('Failed to delete deposit record:', err);
@@ -351,7 +348,14 @@ export default function App() {
 
       {/* Main Unified Hub Dashboard */}
       <main className="main-content">
-        <CalendarView
+        {loadFailed && (
+          <div className="load-error" role="alert">
+            <span>{dataLoaded ? 'Could not refresh. These figures may be out of date.' : 'Could not load your records, so no balance is shown.'}</span>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={loadData}>Try again</button>
+          </div>
+        )}
+        {!dataLoaded && !loadFailed && <p className="loading-note" role="status">Loading your records</p>}
+        {dataLoaded && <CalendarView
           dailyEntries={dailyEntries}
           remittanceEntries={remittanceEntries}
           currentDate={selectedDateDetail}
@@ -360,7 +364,7 @@ export default function App() {
           onOpenDepositModal={(dateStr, vaultAmt) => handleOpenDepositModal(dateStr, vaultAmt)}
           onDeleteDailyEntry={handleDeleteDailyEntry}
           onDeleteDeposit={handleDeleteDeposit}
-        />
+        />}
       </main>
 
       {/* Date Detail Modal */}

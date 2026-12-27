@@ -337,40 +337,30 @@ export const dataService = {
     offset = 0 
   } = {}) {
     if (isSupabaseConfigured && supabase) {
-      try {
-        const buildQuery = () => {
-          let query = supabase.from('daily_entries').select('*').order('entry_date', { ascending: false }).order('id');
+      const buildQuery = () => {
+        let query = supabase.from('daily_entries').select('*').order('entry_date', { ascending: false }).order('id');
 
-          if (dateStr) {
-            query = query.eq('entry_date', dateStr);
-          } else if (startDate && endDate) {
-            query = query.gte('entry_date', startDate).lte('entry_date', endDate);
-          } else if (monthStr) {
-            const start = `${monthStr}-01`;
-            const end = `${monthStr}-31`;
-            query = query.gte('entry_date', start).lte('entry_date', end);
-          }
-
-          return query;
-        };
-
-        const { data, error } = limit
-          ? await buildQuery().range(offset, offset + limit - 1)
-          : await fetchAllRows(buildQuery);
-        if (!error && Array.isArray(data)) {
-          return data.map(row => ({
-            ...row,
-            salary_paid: resolveSalaryPaid(row),
-          }));
+        if (dateStr) {
+          query = query.eq('entry_date', dateStr);
+        } else if (startDate && endDate) {
+          query = query.gte('entry_date', startDate).lte('entry_date', endDate);
+        } else if (monthStr) {
+          query = query.gte('entry_date', `${monthStr}-01`).lte('entry_date', `${monthStr}-31`);
         }
-        if (error) {
-          console.warn('Supabase getDailyEntries error:', error.message);
-        }
-        return []; // Supabase configured but query failed — don't use stale localStorage
-      } catch (err) {
-        console.warn('Supabase getDailyEntries exception:', err);
-        return []; // Don't silently fall back to per-device localStorage
-      }
+
+        return query;
+      };
+
+      const { data, error } = limit
+        ? await buildQuery().range(offset, offset + limit - 1)
+        : await fetchAllRows(buildQuery);
+      // An empty list would be counted as ₹0 collected, so a failed load must throw
+      if (error) throw new Error(`Failed to load rider entries: ${error.message}`);
+
+      return data.map(row => ({
+        ...row,
+        salary_paid: resolveSalaryPaid(row),
+      }));
     }
 
     // LocalStorage path — runs only in demo mode (Supabase not configured)
@@ -603,31 +593,25 @@ export const dataService = {
     let records = [];
 
     if (isSupabaseConfigured && supabase) {
-      try {
-        const buildQuery = () => {
-          let query = supabase.from('remittance_entries').select('*').order('entry_date', { ascending: false }).order('id');
-          if (dateStr) {
-            query = query.eq('entry_date', dateStr);
-          } else if (startDate && endDate) {
-            query = query.gte('entry_date', startDate).lte('entry_date', endDate);
-          } else if (monthStr) {
-            query = query.gte('entry_date', `${monthStr}-01`).lte('entry_date', `${monthStr}-31`);
-          }
-
-          return query;
-        };
-
-        const { data, error } = limit
-          ? await buildQuery().range(offset, offset + limit - 1)
-          : await fetchAllRows(buildQuery);
-        if (!error && Array.isArray(data)) {
-          records = data;
-        } else if (error) {
-          console.warn('Supabase fetch remittance warning:', error.message);
+      const buildQuery = () => {
+        let query = supabase.from('remittance_entries').select('*').order('entry_date', { ascending: false }).order('id');
+        if (dateStr) {
+          query = query.eq('entry_date', dateStr);
+        } else if (startDate && endDate) {
+          query = query.gte('entry_date', startDate).lte('entry_date', endDate);
+        } else if (monthStr) {
+          query = query.gte('entry_date', `${monthStr}-01`).lte('entry_date', `${monthStr}-31`);
         }
-      } catch (err) {
-        console.warn('Supabase fetch remittance exception:', err);
-      }
+
+        return query;
+      };
+
+      const { data, error } = limit
+        ? await buildQuery().range(offset, offset + limit - 1)
+        : await fetchAllRows(buildQuery);
+      // An empty list would be counted as ₹0 deposited, so a failed load must throw
+      if (error) throw new Error(`Failed to load bank deposits: ${error.message}`);
+      records = data;
     }
 
     if (!isSupabaseConfigured && records.length === 0) {

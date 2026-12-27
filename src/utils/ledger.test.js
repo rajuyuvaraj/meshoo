@@ -1,7 +1,7 @@
 process.env.TZ = 'Asia/Kolkata';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getMonthTotals, todayStr } from './ledger.js';
+import { getMonthTotals, getShortAndOver, todayStr } from './ledger.js';
 
 const entry = (entry_date, online, cash, target) => ({
   entry_date, online_received: online, actual_cash_tally: cash,
@@ -21,4 +21,11 @@ test('vault carries undeposited money across months', () => {
 test('today is the local date just after midnight in India', () => {
   assert.equal(todayStr(new Date('2026-12-28T02:00:00+05:30')), '2026-12-28');
   assert.equal(todayStr(new Date('2026-12-27T23:59:00+05:30')), '2026-12-27');
+});
+
+test('a surplus does not hide another rider\'s shortage', () => {
+  const day = [entry('2026-12-20', 0, 900, 1000), entry('2026-12-20', 0, 1100, 1000)];
+  assert.deepEqual(getShortAndOver(day), { short: 100, over: 100 });
+  const month = getMonthTotals(day, [], '2026-12');
+  assert.deepEqual([month.netVariance, month.short, month.over], [0, 100, 100]);
 });
