@@ -46,7 +46,7 @@ export default function LoginScreen({ onLoginSuccess, onEnterDemoMode }) {
             textAlign: 'center'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontWeight: 500, fontSize: '0.95rem', marginBottom: '8px' }}>
-              <Database size={18} />
+              <Database size={16} />
               <span>Demo mode</span>
             </div>
             <p style={{ fontSize: '0.82rem', color: 'var(--warn)', lineHeight: 1.4, margin: '0 0 16px 0' }}>
@@ -61,7 +61,7 @@ export default function LoginScreen({ onLoginSuccess, onEnterDemoMode }) {
                 fontWeight: 500
               }}
             >
-              <Play size={18} />
+              <Play size={16} />
               <span>Enter demo mode</span>
             </button>
           </div>
@@ -87,7 +87,7 @@ export default function LoginScreen({ onLoginSuccess, onEnterDemoMode }) {
 
             <form onSubmit={handleSubmit}>
               <div className="form-group">
-                <label className="form-label">Manager Email</label>
+                <label className="form-label">Manager email</label>
                 <div className="input-prefix-wrapper">
                   <span className="input-prefix"><Mail size={16} /></span>
                   <input
@@ -103,7 +103,7 @@ export default function LoginScreen({ onLoginSuccess, onEnterDemoMode }) {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Secure Password</label>
+                <label className="form-label">Password</label>
                 <div className="input-prefix-wrapper" style={{ position: 'relative' }}>
                   <span className="input-prefix"><Lock size={16} /></span>
                   <input
@@ -111,7 +111,7 @@ export default function LoginScreen({ onLoginSuccess, onEnterDemoMode }) {
                     className="form-input"
                     required
                     autoComplete="current-password"
-                    placeholder="Enter Password"
+                    placeholder="Your password"
                     value={password}
                     onChange={e => setPassword(e.target.value)}
                     style={{ paddingRight: '40px' }}
@@ -146,7 +146,7 @@ export default function LoginScreen({ onLoginSuccess, onEnterDemoMode }) {
                 {loading ? 'Signing in' : (
                   <>
                     <span>Sign in</span>
-                    <ArrowRight size={18} />
+                    <ArrowRight size={16} />
                   </>
                 )}
               </button>
@@ -156,7 +156,7 @@ export default function LoginScreen({ onLoginSuccess, onEnterDemoMode }) {
 
         <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--line)', textAlign: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '0.76rem', color: 'var(--text-3)' }}>
-            <ShieldCheck size={14} color="var(--pos)" />
+            <ShieldCheck size={16} />
             <span>Protected by row-level security</span>
           </div>
           {isSupabaseConfigured && (

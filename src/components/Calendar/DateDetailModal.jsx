@@ -92,7 +92,7 @@ export default function DateDetailModal({
               alignItems: 'center',
               justifyContent: 'center'
             }}>
-              <CalendarIcon size={18} />
+              <CalendarIcon size={16} />
             </div>
             <div>
               <h3 className="modal-title">{formatDate(dateStr, 'long')}</h3>
@@ -103,7 +103,7 @@ export default function DateDetailModal({
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <button className="btn-icon" onClick={onClose} title="Close">
-              <X size={18} />
+              <X size={16} />
             </button>
           </div>
         </div>
@@ -140,7 +140,7 @@ export default function DateDetailModal({
             <div style={{ background: 'var(--surface-2)', padding: '12px 12px', borderRadius: '5px', border: '1px solid var(--line)' }}>
               <div style={{ fontSize: '0.75rem', color: 'var(--text)', fontWeight: 500 }}>Bank deposited</div>
               <div style={{ fontSize: '1.15rem', fontWeight: 500, color: 'var(--text)' }}>{formatINR(dayStats.totalDeposited)}</div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text)', marginTop: '2px' }}>Deposited to Bank</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text)', marginTop: '2px' }}>Sent to bank</div>
             </div>
 
             <div style={{ 
@@ -156,7 +156,7 @@ export default function DateDetailModal({
                 {formatINR(dayStats.dayVaultBalance)}
               </div>
               <div style={{ fontSize: '0.75rem', color: dayStats.dayVaultBalance > 0 ? 'var(--warn)' : 'var(--pos)', marginTop: '2px' }}>
-                {dayStats.dayVaultBalance > 0 ? `Total Collections (${formatINR(dayStats.totalSettled)}) − Deposited (${formatINR(dayStats.totalDeposited)})` : dayStats.dayVaultBalance < 0 ? 'Deposited more than collected' : 'Fully deposited'}
+                {dayStats.dayVaultBalance > 0 ? `Total collections (${formatINR(dayStats.totalSettled)}) − deposited (${formatINR(dayStats.totalDeposited)})` : dayStats.dayVaultBalance < 0 ? 'Deposited more than collected' : 'Fully deposited'}
               </div>
             </div>
           </div>
@@ -171,7 +171,7 @@ export default function DateDetailModal({
                 className="btn btn-primary btn-sm"
                 onClick={() => onAddAgentEntry(dateStr)}
               >
-                <Plus size={14} />
+                <Plus size={16} />
                 <span>Add rider entry</span>
               </button>
             </div>
@@ -184,14 +184,14 @@ export default function DateDetailModal({
                 borderRadius: '5px',
                 border: '1px dashed var(--line-strong)'
               }}>
-                <User size={28} color="var(--text-3)" style={{ margin: '0 auto 8px' }} />
+                <User size={16} style={{ margin: '0 auto 8px' }} />
                 <p style={{ fontWeight: 500, color: 'var(--text-2)', fontSize: '0.85rem' }}>No rider shift entries for this date</p>
                 <button
                   className="btn btn-primary btn-sm"
                   style={{ marginTop: '8px' }}
                   onClick={() => onAddAgentEntry(dateStr)}
                 >
-                  <Plus size={14} />
+                  <Plus size={16} />
                   <span>Add first rider entry</span>
                 </button>
               </div>
@@ -272,7 +272,7 @@ export default function DateDetailModal({
                                 alignItems: 'center',
                                 gap: '4px'
                               }}
-                              title={`Payout Formula: ${sal.formulaStr}`}
+                              title={`Payout formula: ${sal.formulaStr}`}
                             >
                               {isSalaryPaid ? 'Paid' : 'Pending'}
                             </button>
@@ -282,10 +282,10 @@ export default function DateDetailModal({
                               <button
                                 className="btn-icon"
                                 style={{ width: 28, height: 28, color: 'var(--text)' }}
-                                title="Edit Entry"
+                                title="Edit entry"
                                 onClick={() => onEditEntry(entry)}
                               >
-                                <Edit3 size={14} />
+                                <Edit3 size={16} />
                               </button>
                               {deletingEntryKey === (entry.id || `${entry.agent_name}_${entry.entry_date}`) ? (
                                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
@@ -332,13 +332,13 @@ export default function DateDetailModal({
                                 <button
                                   className="btn-icon"
                                   style={{ width: 28, height: 28, color: 'var(--neg)' }}
-                                  title="Delete Entry"
+                                  title="Delete entry"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     setDeletingEntryKey(entry.id || `${entry.agent_name}_${entry.entry_date}`);
                                   }}
                                 >
-                                  <Trash2 size={14} />
+                                  <Trash2 size={16} />
                                 </button>
                               )}
                             </div>
@@ -356,7 +356,7 @@ export default function DateDetailModal({
           <div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
               <h4 style={{ fontSize: '0.9rem', fontWeight: 500, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Building2 size={16} color="var(--text)" />
+                <Building2 size={16} />
                 <span>Bank deposits ({deposits.length})</span>
               </h4>
               <button
@@ -364,7 +364,7 @@ export default function DateDetailModal({
                 style={{ background: 'var(--surface-2)', borderColor: 'var(--line)', color: 'var(--text)', fontWeight: 500 }}
                 onClick={() => onOpenDepositModal(dateStr, dayStats.dayVaultBalance)}
               >
-                <Building2 size={14} color="var(--text)" />
+                <Building2 size={16} />
                 <span>Record bank deposit</span>
               </button>
             </div>
@@ -384,7 +384,7 @@ export default function DateDetailModal({
                     No bank cash deposit recorded for {formatDate(dateStr, 'short')}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text)' }}>
-                    Total In-Hand to Deposit: <strong>{formatINR(dayStats.dayVaultBalance)}</strong>
+                    In hand to deposit: <strong>{formatINR(dayStats.dayVaultBalance)}</strong>
                   </div>
                 </div>
 
@@ -392,7 +392,7 @@ export default function DateDetailModal({
                   className="btn btn-primary btn-sm"
                   onClick={() => onOpenDepositModal(dateStr, dayStats.dayVaultBalance)}
                 >
-                  <Building2 size={14} />
+                  <Building2 size={16} />
                   <span>Record deposit</span>
                 </button>
               </div>
@@ -419,7 +419,7 @@ export default function DateDetailModal({
                             <div style={{ fontWeight: 500, color: 'var(--text)' }}>{formatDate(dep.entry_date, 'medium')}</div>
                           </td>
                           <td>
-                            <div style={{ fontSize: '0.8rem', color: 'var(--text-2)', fontWeight: 500 }}>Hub Bank Remittance</div>
+                            <div style={{ fontSize: '0.8rem', color: 'var(--text-2)', fontWeight: 500 }}>Hub deposit</div>
                           </td>
                           <td style={{ textAlign: 'right', fontWeight: 500, color: 'var(--text)', fontSize: '1rem', fontFamily: 'var(--font-heading)' }}>
                             {formatINR(dep.cash_deposited)}
@@ -443,9 +443,9 @@ export default function DateDetailModal({
                                   cursor: 'pointer'
                                 }}
                                 onClick={() => setSelectedReceiptDeposit(dep)}
-                                title="View Bank Deposit Slip Picture"
+                                title="View deposit slip"
                               >
-                                <Eye size={14} />
+                                <Eye size={16} />
                                 <span>View slip</span>
                               </button>
                             ) : (
@@ -501,13 +501,13 @@ export default function DateDetailModal({
                               <button
                                 className="btn-icon"
                                 style={{ width: 28, height: 28, color: 'var(--neg)', margin: '0 auto' }}
-                                title="Delete Deposit Record"
+                                title="Delete deposit"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setDeletingDepositKey(dep.id || dep.entry_date);
                                 }}
                               >
-                                <Trash2 size={14} />
+                                <Trash2 size={16} />
                               </button>
                             )}
                           </td>
@@ -537,7 +537,7 @@ export default function DateDetailModal({
               fontWeight: 500
             }}
           >
-            <Download size={15} color="var(--pos)" />
+            <Download size={16} />
             <span>Download day report</span>
           </button>
 

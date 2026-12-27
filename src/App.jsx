@@ -227,7 +227,7 @@ export default function App() {
       });
     }
     await loadData();
-    addToast(isEdit ? `Shift entry for ${entryData.agent_name} updated` : `Shift entry for ${entryData.agent_name} saved!`);
+    addToast(isEdit ? `Shift entry for ${entryData.agent_name} updated` : `Shift entry for ${entryData.agent_name} saved`);
   };
 
   const handleDeleteDailyEntry = async (entryId, agentName = null, entryDate = null) => {
@@ -448,7 +448,7 @@ export default function App() {
                   Net in hand is shown after every login so the on-duty manager can settle it immediately.
                 </p>
               </div>
-              <button type="button" className="btn-icon" onClick={() => setPostLoginBalanceOpen(false)} aria-label="Close"><X size={18} strokeWidth={1.5} />
+              <button type="button" className="btn-icon" onClick={() => setPostLoginBalanceOpen(false)} aria-label="Close"><X size={16} strokeWidth={1.5} />
               </button>
             </div>
 

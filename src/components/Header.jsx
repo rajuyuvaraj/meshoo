@@ -19,10 +19,10 @@ export default function Header({ user, onLogout, theme = 'light', onToggleTheme 
         <div className="header-actions">
           <span className="manager-name" title={`Signed in as ${managerName}`}>{managerName}</span>
           <button type="button" className="btn-icon" onClick={onToggleTheme} title={themeLabel} aria-label={themeLabel}>
-            {isDark ? <Sun size={18} strokeWidth={1.5} /> : <Moon size={18} strokeWidth={1.5} />}
+            {isDark ? <Sun size={16} strokeWidth={1.5} /> : <Moon size={16} strokeWidth={1.5} />}
           </button>
           <button type="button" className="btn-icon" onClick={onLogout} title="Sign out" aria-label="Sign out">
-            <LogOut size={18} strokeWidth={1.5} />
+            <LogOut size={16} strokeWidth={1.5} />
           </button>
         </div>
       </div>

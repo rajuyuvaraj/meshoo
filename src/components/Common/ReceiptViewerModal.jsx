@@ -125,11 +125,11 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
               justifyContent: 'center',
               color: 'var(--text-3)'
             }}>
-              {isPdf ? <FileText size={22} /> : <ImageIcon size={22} />}
+              {isPdf ? <FileText size={16} /> : <ImageIcon size={16} />}
             </div>
             <div>
               <h3 className="modal-title" style={{ fontSize: '1.05rem', margin: 0, fontWeight: 500 }}>
-                Bank Deposit Slip & Transaction Proof
+                Bank deposit slip
               </h3>
               <p style={{ fontSize: '0.75rem', color: 'var(--text-3)', margin: 0 }}>
                 {formatDate(deposit.entry_date, 'long')} • {formatINR(deposit.cash_deposited)} Deposited
@@ -154,10 +154,10 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
                 fontSize: '0.76rem',
                 fontWeight: 500
               }}
-              title="Open Full Image in New Tab"
+              title="Open the full image in a new tab"
             >
-              <ExternalLink size={14} />
-              <span>Full View</span>
+              <ExternalLink size={16} />
+              <span>Full view</span>
             </button>
 
             <button
@@ -176,9 +176,9 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
                 fontSize: '0.76rem',
                 fontWeight: 500
               }}
-              title="Download Deposit Slip File"
+              title="Download the slip"
             >
-              <Download size={14} />
+              <Download size={16} />
               <span>Download</span>
             </button>
 
@@ -186,9 +186,9 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
               className="btn-icon" 
               onClick={onClose} 
               style={{ color: 'var(--text-3)', marginLeft: '4px' }}
-              title="Close Preview"
+              title="Close preview"
             >
-              <X size={18} />
+              <X size={16} />
             </button>
           </div>
         </div>
@@ -216,10 +216,10 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
                 className="btn-icon"
                 onClick={handleZoomOut}
                 disabled={zoomLevel <= 0.5}
-                title="Zoom Out"
+                title="Zoom out"
                 style={{ width: '28px', height: '28px', background: 'var(--surface)', border: '1px solid var(--line-strong)', borderRadius: '6px' }}
               >
-                <ZoomOut size={14} />
+                <ZoomOut size={16} />
               </button>
               <span style={{ minWidth: '42px', textAlign: 'center', fontWeight: 500, color: 'var(--text-2)' }}>
                 {Math.round(zoomLevel * 100)}%
@@ -229,10 +229,10 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
                 className="btn-icon"
                 onClick={handleZoomIn}
                 disabled={zoomLevel >= 2.5}
-                title="Zoom In"
+                title="Zoom in"
                 style={{ width: '28px', height: '28px', background: 'var(--surface)', border: '1px solid var(--line-strong)', borderRadius: '6px' }}
               >
-                <ZoomIn size={14} />
+                <ZoomIn size={16} />
               </button>
               <button
                 type="button"
@@ -241,7 +241,7 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
                 title="Rotate 90°"
                 style={{ width: '28px', height: '28px', background: 'var(--surface)', border: '1px solid var(--line-strong)', borderRadius: '6px', marginLeft: '4px' }}
               >
-                <RotateCw size={14} />
+                <RotateCw size={16} />
               </button>
               {(zoomLevel !== 1 || rotation !== 0) && (
                 <button
@@ -283,7 +283,7 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
             isPdf ? (
               <iframe
                 src={receiptUrl}
-                title="Deposit Slip PDF"
+                title="Deposit slip PDF"
                 style={{ width: '100%', height: '100%', minHeight: '380px', border: 'none', borderRadius: '5px' }}
               />
             ) : (
@@ -297,7 +297,7 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
               }}>
                 <img
                   src={receiptUrl}
-                  alt={`Deposit Receipt - ${deposit.entry_date}`}
+                  alt={`Deposit slip, ${deposit.entry_date}`}
                   style={{
                     transform: `scale(${zoomLevel}) rotate(${rotation}deg)`,
                     transformOrigin: 'center center',
@@ -355,8 +355,8 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
           <div>
             <div style={{ color: 'var(--text-3)', fontSize: '0.75rem', fontWeight: 500 }}>Verification</div>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--pos)', fontWeight: 500 }}>
-              <CheckCircle2 size={14} />
-              <span>Verified Slip</span>
+              <CheckCircle2 size={16} />
+              <span>Verified slip</span>
             </div>
           </div>
         </div>
@@ -364,7 +364,7 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
         {/* Modal Footer */}
         <div className="modal-footer" style={{ padding: '12px 20px', borderTop: '1px solid var(--line)' }}>
           <button type="button" className="btn btn-secondary" onClick={onClose} style={{ marginLeft: 'auto' }}>
-            Close Preview
+            Close preview
           </button>
         </div>
       </div>

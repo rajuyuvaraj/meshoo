@@ -173,7 +173,7 @@ export default function CalendarView({
         id: dep.id || dep.entry_date,
         type: 'deposit',
         date: dep.entry_date,
-        title: 'Bank Deposit',
+        title: 'Bank deposit',
         subtitle: `Recorded for ${formatDate(dep.entry_date, 'medium')}`,
         amount: Number(dep.cash_deposited) || 0,
         raw: dep,
@@ -326,10 +326,10 @@ export default function CalendarView({
           <div className="month-navigator">
             <h3 className="month-title"><span key={currentMonthStr}>{monthName}</span></h3>
             <button type="button" className="nav-btn" onClick={handlePrevMonth} title="Previous month" aria-label="Previous month">
-              <ChevronLeft size={18} strokeWidth={1.5} />
+              <ChevronLeft size={16} strokeWidth={1.5} />
             </button>
             <button type="button" className="nav-btn" onClick={handleNextMonth} title="Next month" aria-label="Next month">
-              <ChevronRight size={18} strokeWidth={1.5} />
+              <ChevronRight size={16} strokeWidth={1.5} />
             </button>
             <button type="button" className="btn-today" onClick={handleToday}>Today</button>
           </div>
@@ -338,7 +338,7 @@ export default function CalendarView({
             <span className="legend-item"><span className="status-dot balanced"></span>Balanced</span>
             <span className="legend-item"><span className="status-dot shortage"></span>Short</span>
             <span className="legend-item"><span className="status-dot surplus"></span>Over</span>
-            <span className="legend-item"><Building2 size={14} strokeWidth={1.5} />Bank deposit</span>
+            <span className="legend-item"><Building2 size={16} strokeWidth={1.5} />Bank deposit</span>
           </div>
         </div>
 
@@ -387,7 +387,7 @@ export default function CalendarView({
                     )}
                     {cell.hasDeposits && (
                       <span className="date-deposit">
-                        <Building2 size={12} strokeWidth={1.5} />
+                        <Building2 size={16} strokeWidth={1.5} />
                         <span className="full">{formatINR(cell.dayDeposited)}</span>
                         <span className="compact">{formatINRCompact(cell.dayDeposited)}</span>
                       </span>
@@ -411,7 +411,7 @@ export default function CalendarView({
             <span className="panel-title">Recent activity <span className="count">{combinedActivityFeed.length}</span></span>
             <span className="panel-sub">Latest rider collections and bank deposits</span>
           </span>
-          <ChevronDown className="chevron" size={18} strokeWidth={1.5} />
+          <ChevronDown className="chevron" size={16} strokeWidth={1.5} />
         </button>
 
         {isFeedOpen && (
@@ -423,7 +423,7 @@ export default function CalendarView({
                 const isDeposit = item.type === 'deposit';
                 return (
                   <li key={`${item.type}-${item.id}`} className="feed-row">
-                    {isDeposit ? <Building2 size={18} strokeWidth={1.5} /> : <User size={18} strokeWidth={1.5} />}
+                    {isDeposit ? <Building2 size={16} strokeWidth={1.5} /> : <User size={16} strokeWidth={1.5} />}
                     <span className="feed-main">
                       <span>{isDeposit ? 'Bank deposit' : item.title}</span>
                       <span className="panel-sub">{formatDate(item.date, 'short')}{isDeposit ? '' : `, ${item.subtitle}`}</span>
@@ -444,7 +444,7 @@ export default function CalendarView({
 
       {/* Phones only: the toolbar button scrolls out of reach there */}
       <button type="button" className="fab-add" onClick={() => onOpenWizard(defaultDate())}>
-        <Plus size={18} strokeWidth={1.5} />
+        <Plus size={16} strokeWidth={1.5} />
         <span>Add rider entry</span>
       </button>
     </div>

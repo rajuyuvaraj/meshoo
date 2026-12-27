@@ -209,7 +209,7 @@ export default function RecordDepositModal({
                 justifyContent: 'center',
                 color: 'var(--text-3)'
               }}>
-                <Building2 size={20} />
+                <Building2 size={16} />
               </div>
               <div>
                 <h3 className="modal-title" style={{  }}>
@@ -221,7 +221,7 @@ export default function RecordDepositModal({
               </div>
             </div>
             <button className="btn-icon" onClick={onClose} style={{ color: 'var(--text-3)' }}>
-              <X size={18} />
+              <X size={16} />
             </button>
           </div>
 
@@ -250,7 +250,7 @@ export default function RecordDepositModal({
               }}
             >
               <Building2 size={16} />
-              <span>Bank Deposits ({remittanceEntries.length})</span>
+              <span>Bank deposits ({remittanceEntries.length})</span>
             </button>
 
             <button
@@ -271,7 +271,7 @@ export default function RecordDepositModal({
               }}
             >
               <Banknote size={16} />
-              <span>All In-Hand Cash ({dailyEntries.length})</span>
+              <span>Collections ({dailyEntries.length})</span>
             </button>
           </div>
 
@@ -310,7 +310,7 @@ export default function RecordDepositModal({
                     <div style={{ fontSize: '1.25rem', fontWeight: 500, color: 'var(--text)', fontFamily: 'var(--font-heading)' }}>
                       {formatINR(aggregates.totalDeposited)}
                     </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text)' }}>{sortedDeposits.length} Deposit Transactions</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text)' }}>{sortedDeposits.length} deposits</div>
                   </div>
 
                   <div style={{ background: 'var(--surface-2)', padding: '12px 16px', borderRadius: '5px', border: '1px solid var(--line)' }}>
@@ -327,7 +327,7 @@ export default function RecordDepositModal({
                       {formatINR(aggregates.pendingVault)}
                     </div>
                     <div style={{ fontSize: '0.75rem', color: aggregates.pendingVault > 0 ? 'var(--warn)' : 'var(--pos)' }}>
-                      {aggregates.pendingVault > 0 ? `Total Collections (${formatINR(aggregates.totalInHand)}) − Deposited (${formatINR(aggregates.totalDeposited)})` : aggregates.pendingVault < 0 ? 'Deposited more than collected' : 'Fully deposited'}
+                      {aggregates.pendingVault > 0 ? `Total collections (${formatINR(aggregates.totalInHand)}) − deposited (${formatINR(aggregates.totalDeposited)})` : aggregates.pendingVault < 0 ? 'Deposited more than collected' : 'Fully deposited'}
                     </div>
                   </div>
                 </div>
@@ -342,14 +342,14 @@ export default function RecordDepositModal({
                 }}>
                   <div style={{ fontSize: '0.84rem', fontWeight: 500, color: 'var(--text)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <Plus size={16} />
-                    <span>Record New Bank Deposit</span>
+                    <span>New bank deposit</span>
                   </div>
 
                   <form onSubmit={handleSubmitDeposit}>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', marginBottom: '12px' }}>
                       <div className="form-group" style={{ margin: 0 }}>
                         <label className="form-label" style={{ fontWeight: 500 }}>
-                          Deposit Date <span className="required">*</span>
+                          Deposit date <span className="required">*</span>
                         </label>
                         <input
                           type="date"
@@ -362,7 +362,7 @@ export default function RecordDepositModal({
 
                       <div className="form-group" style={{ margin: 0 }}>
                         <label className="form-label" style={{ fontWeight: 500 }}>
-                          Amount Deposited (₹) <span className="required">*</span>
+                          Amount deposited (₹) <span className="required">*</span>
                         </label>
                         <div className="input-prefix-wrapper">
                           <span className="input-prefix" style={{ color: 'var(--text)', fontWeight: 500 }}>₹</span>
@@ -394,8 +394,8 @@ export default function RecordDepositModal({
                     >
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                         <label style={{ fontSize: '0.8rem', fontWeight: 500, color: 'var(--text-2)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <Upload size={14} color="var(--text)" />
-                          <span>Bank Deposit Slip / Transaction File (Optional)</span>
+                          <Upload size={16} />
+                          <span>Deposit slip (optional)</span>
                         </label>
                         {receiptFile && (
                           <span style={{ fontSize: '0.75rem', color: 'var(--pos)', fontWeight: 500 }}>
@@ -458,13 +458,13 @@ export default function RecordDepositModal({
                           onMouseLeave={e => { e.currentTarget.style.borderColor = isDragging ? 'var(--accent)' : 'var(--line-strong)'; e.currentTarget.style.background = isDragging ? 'var(--surface-3)' : 'var(--surface)'; }}
                         >
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <Camera size={18} color="var(--text)" />
+                            <Camera size={16} />
                             <span style={{ fontSize: '0.84rem', fontWeight: 500, color: 'var(--text)' }}>
-                              Click to select file or drag & drop slip here
+                              Choose a file or drop the slip here
                             </span>
                           </div>
                           <span style={{ fontSize: '0.75rem', color: 'var(--text-3)' }}>
-                            Supports JPG, PNG, WEBP, and PDF receipts (Auto-compressed for instant upload)
+                            JPG, PNG, WEBP or PDF
                           </span>
                         </div>
                       ) : (
@@ -480,7 +480,7 @@ export default function RecordDepositModal({
                           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
                             {receiptFile.isPdf ? (
                               <div style={{ width: 40, height: 40, borderRadius: 6, background: 'var(--neg-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                <FileText size={24} color="var(--neg)" />
+                                <FileText size={16} />
                               </div>
                             ) : (
                               <img 
@@ -506,8 +506,8 @@ export default function RecordDepositModal({
                               style={{ background: 'var(--surface-2)', color: 'var(--text)', border: '1px solid var(--line)', fontSize: '0.75rem', padding: '4px 12px', fontWeight: 500 }}
                               onClick={() => setSelectedReceiptDeposit({ receipt_image: receiptFile.dataUrl, receipt_filename: receiptFile.filename, entry_date: depositDate, cash_deposited: Number(depositAmount) || 0 })}
                             >
-                              <Eye size={14} />
-                              <span>View Slip</span>
+                              <Eye size={16} />
+                              <span>View slip</span>
                             </button>
                             <button
                               type="button"
@@ -534,16 +534,16 @@ export default function RecordDepositModal({
                         disabled={saving || processingFile}
                       >
                         <Save size={16} />
-                        <span>{saving ? 'Saving Deposit...' : 'Save Deposit'}</span>
+                        <span>{saving ? 'Saving deposit' : 'Save deposit'}</span>
                       </button>
                     </div>
                   </form>
                 </div>
 
-                {/* All Deposit Transactions List Table */}
+                {/* All deposits List Table */}
                 <div>
                   <div style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text)', marginBottom: '12px', }}>
-                    All Bank Deposit Transactions ({sortedDeposits.length})
+                    All bank deposits ({sortedDeposits.length})
                   </div>
 
                   {sortedDeposits.length === 0 ? (
@@ -556,9 +556,9 @@ export default function RecordDepositModal({
                         <thead>
                           <tr>
                             <th style={{ width: '40px' }}>#</th>
-                            <th>Deposit Date</th>
-                            <th style={{ textAlign: 'right' }}>Amount Deposited</th>
-                            <th style={{ textAlign: 'center' }}>Proof / Receipt</th>
+                            <th>Deposit date</th>
+                            <th style={{ textAlign: 'right' }}>Amount deposited</th>
+                            <th style={{ textAlign: 'center' }}>Slip</th>
                             <th style={{ textAlign: 'center' }}>Status</th>
                             {onDeleteDeposit && <th style={{ textAlign: 'center', width: '60px' }}>Action</th>}
                           </tr>
@@ -572,7 +572,7 @@ export default function RecordDepositModal({
                                 <td style={{ color: 'var(--text-3)', fontSize: '0.8rem' }}>{idx + 1}</td>
                                 <td>
                                   <div style={{ fontWeight: 500, color: 'var(--text)' }}>{formatDate(dep.entry_date, 'medium')}</div>
-                                  <div style={{ fontSize: '0.75rem', color: 'var(--text-3)' }}>Hub Bank Remittance</div>
+                                  <div style={{ fontSize: '0.75rem', color: 'var(--text-3)' }}>Hub deposit</div>
                                 </td>
                                 <td style={{ textAlign: 'right', fontWeight: 500, color: 'var(--text)', fontSize: '1.05rem', fontFamily: 'var(--font-heading)' }}>
                                   {formatINR(dep.cash_deposited)}
@@ -596,10 +596,10 @@ export default function RecordDepositModal({
                                         cursor: 'pointer'
                                       }}
                                       onClick={() => setSelectedReceiptDeposit(dep)}
-                                      title="View Bank Deposit Slip Picture"
+                                      title="View deposit slip"
                                     >
-                                      <Eye size={14} />
-                                      <span>View Slip</span>
+                                      <Eye size={16} />
+                                      <span>View slip</span>
                                     </button>
                                   ) : (
                                     <span style={{ color: 'var(--text-3)', fontSize: '0.75rem' }}>No slip</span>
@@ -703,7 +703,7 @@ export default function RecordDepositModal({
                     <div style={{ fontSize: '1.25rem', fontWeight: 500, color: 'var(--text)', fontFamily: 'var(--font-heading)' }}>
                       {formatINR(aggregates.totalInHand)}
                     </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text)' }}>{sortedCollections.length} Shift Transactions</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text)' }}>{sortedCollections.length} shifts</div>
                   </div>
 
                   <div style={{ background: 'var(--pos-bg)', padding: '12px 16px', borderRadius: '5px', border: '1px solid var(--pos-line)' }}>
@@ -719,14 +719,14 @@ export default function RecordDepositModal({
                     <div style={{ fontSize: '1.25rem', fontWeight: 500, color: 'var(--warn)', fontFamily: 'var(--font-heading)' }}>
                       {formatINR(aggregates.totalCash)}
                     </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--warn)' }}>Collected by Delivery Persons</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--warn)' }}>Collected by riders</div>
                   </div>
                 </div>
 
                 {/* All In-Hand Shift Collections Table */}
                 <div>
                   <div style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text)', marginBottom: '12px', }}>
-                    All Shift In-Hand Collection Transactions ({sortedCollections.length})
+                    All collections ({sortedCollections.length})
                   </div>
 
                   {sortedCollections.length === 0 ? (
@@ -740,10 +740,10 @@ export default function RecordDepositModal({
                           <tr>
                             <th style={{ width: '40px' }}>#</th>
                             <th>Date</th>
-                            <th>Rider Name</th>
+                            <th>Rider</th>
                             <th style={{ textAlign: 'right' }}>Cash by FE</th>
                             <th style={{ textAlign: 'right' }}>Online UPI</th>
-                            <th style={{ textAlign: 'right' }}>Total In-Hand</th>
+                            <th style={{ textAlign: 'right' }}>Total in hand</th>
                           </tr>
                         </thead>
                         <tbody>

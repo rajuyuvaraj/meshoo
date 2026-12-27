@@ -155,22 +155,22 @@ export default function DenominationCalculator() {
   }, [counts]);
 
   const handleCopySummary = () => {
-    let summary = `*UT8 HUB - CASH & ONLINE DENOMINATION TALLY*\n`;
-    summary += `📅 Date: ${new Date().toLocaleDateString('en-IN')}\n\n`;
+    let summary = `*UT8 HUB cash tally*\n`;
+    summary += `Date: ${new Date().toLocaleDateString('en-IN')}\n\n`;
     calculations.rowDetails.forEach(r => {
       if (r.count > 0) {
         summary += `₹${r.value} x ${r.count} = ₹${r.amount.toLocaleString('en-IN')}\n`;
       }
     });
     summary += `------------------------------\n`;
-    summary += `💵 Total Physical Cash: ₹${calculations.totalPhysicalCash.toLocaleString('en-IN')} (${calculations.totalNotesCount} notes)\n`;
+    summary += `Notes and coins: ₹${calculations.totalPhysicalCash.toLocaleString('en-IN')} (${calculations.totalNotesCount} notes)\n`;
     if (calculations.onlineAmount > 0) {
-      summary += `📱 Online UPI / QR: ₹${calculations.onlineAmount.toLocaleString('en-IN')}\n`;
+      summary += `Online: ₹${calculations.onlineAmount.toLocaleString('en-IN')}\n`;
     }
-    summary += `💰 TOTAL CASH & ONLINE: ₹${calculations.totalCash.toLocaleString('en-IN')}\n`;
+    summary += `Total cash and online: ₹${calculations.totalCash.toLocaleString('en-IN')}\n`;
     if (calculations.totalCollection > 0) {
-      summary += `📋 Total Collection Target: ₹${calculations.totalCollection.toLocaleString('en-IN')}\n`;
-      summary += `⚖️ Difference / Pending: ${calculations.pendingDifference >= 0 ? '+' : ''}₹${calculations.pendingDifference.toLocaleString('en-IN')}\n`;
+      summary += `Expected collection: ₹${calculations.totalCollection.toLocaleString('en-IN')}\n`;
+      summary += `Difference: ${calculations.pendingDifference >= 0 ? '+' : ''}₹${calculations.pendingDifference.toLocaleString('en-IN')}\n`;
     }
 
     navigator.clipboard.writeText(summary);

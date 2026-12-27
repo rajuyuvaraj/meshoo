@@ -80,7 +80,7 @@ export default function EntryWizardModal({
     setValidationError('');
 
     if (!formData.agent_name.trim()) {
-      setValidationError('Please enter the Delivery Agent (Rider) Name.');
+      setValidationError('Enter the rider name');
       return;
     }
     if (!formData.entry_date) {
@@ -132,7 +132,7 @@ export default function EntryWizardModal({
             </p>
           </div>
           <button className="btn-icon" onClick={onClose} style={{ color: 'var(--text-3)' }}>
-            <X size={18} />
+            <X size={16} />
           </button>
         </div>
 
@@ -161,21 +161,21 @@ export default function EntryWizardModal({
             {/* 1. AGENT & SHIFT DETAILS */}
             <div style={{ background: 'var(--surface-2)', padding: '16px', borderRadius: '5px', border: '1px solid var(--line)', marginBottom: '20px' }}>
               <h4 style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-2)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <User size={15} color="var(--text)" />
+                <User size={16} />
                 <span>Rider and shift</span>
               </h4>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '12px' }}>
                 <div className="form-group" style={{ margin: 0 }}>
-                  <label className="form-label">Delivery Agent (Rider) <span className="required">*</span></label>
+                  <label className="form-label">Rider name <span className="required">*</span></label>
                   <div className="input-prefix-wrapper">
-                    <span className="input-prefix"><User size={15} /></span>
+                    <span className="input-prefix"><User size={16} /></span>
                     <input
                       type="text"
                       list="agent-suggestions"
                       className="form-input"
                       required
-                      placeholder="Enter Rider Name (e.g. Rahul Sharma)"
+                      placeholder="e.g. Rahul Sharma"
                       value={formData.agent_name}
                       onChange={e => handleAgentNameChange(e.target.value)}
                     />
@@ -188,9 +188,9 @@ export default function EntryWizardModal({
                 </div>
 
                 <div className="form-group" style={{ margin: 0 }}>
-                  <label className="form-label">Login Account ID</label>
+                  <label className="form-label">Login account ID</label>
                   <div className="input-prefix-wrapper">
-                    <span className="input-prefix"><Hash size={15} /></span>
+                    <span className="input-prefix"><Hash size={16} /></span>
                     <input
                       type="text"
                       className="form-input"
@@ -202,7 +202,7 @@ export default function EntryWizardModal({
                 </div>
 
                 <div className="form-group" style={{ margin: 0 }}>
-                  <label className="form-label">Shift Date <span className="required">*</span></label>
+                  <label className="form-label">Shift date <span className="required">*</span></label>
                   <input
                     type="date"
                     className="form-input"
@@ -212,7 +212,7 @@ export default function EntryWizardModal({
                 </div>
 
                 <div className="form-group" style={{ margin: 0 }}>
-                  <label className="form-label">Hub Location</label>
+                  <label className="form-label">Hub location</label>
                   <input
                     type="text"
                     className="form-input"
@@ -223,15 +223,15 @@ export default function EntryWizardModal({
               </div>
             </div>
 
-            {/* 2. DELIVERY VOLUME (Total Delivered Parcels only) */}
+            {/* 2. DELIVERY VOLUME (Parcels delivered only) */}
             <div style={{ background: 'var(--surface-2)', padding: '16px', borderRadius: '5px', border: '1px solid var(--line)', marginBottom: '20px' }}>
               <h4 style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Package size={15} color="var(--text)" />
+                <Package size={16} />
                 <span>Deliveries</span>
               </h4>
 
               <div className="form-group" style={{ margin: 0, maxWidth: '280px' }}>
-                <label className="form-label">Total Delivered Parcels <span className="required">*</span></label>
+                <label className="form-label">Parcels delivered <span className="required">*</span></label>
                 <input
                   type="number"
                   min="0"
@@ -246,7 +246,7 @@ export default function EntryWizardModal({
             {/* 3. SHIFT COLLECTIONS & CASH HANDOVER (COD Cash App -> Online -> Cash Collected by FE) */}
             <div style={{ background: 'var(--surface-2)', padding: '16px', borderRadius: '5px', border: '1px solid var(--line)', marginBottom: '20px' }}>
               <h4 style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <CreditCard size={15} color="var(--text)" />
+                <CreditCard size={16} />
                 <span>Collections</span>
               </h4>
 
@@ -325,7 +325,7 @@ export default function EntryWizardModal({
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '12px' }}>
                 <div style={{ background: 'var(--surface-2)', padding: '12px 12px', borderRadius: '5px', border: '1px solid var(--line)' }}>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-3)' }}>COD App Target</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-3)' }}>COD app target</div>
                   <div style={{ fontSize: '1.05rem', fontWeight: 500, color: 'var(--text)' }}>{formatINR(reportedCodCash)}</div>
                 </div>
 
@@ -340,7 +340,7 @@ export default function EntryWizardModal({
                 </div>
 
                 <div style={{ background: 'var(--surface-2)', padding: '12px 12px', borderRadius: '5px', border: '1px solid var(--line)' }}>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text)', fontWeight: 500 }}>Total In-Hand (Settled)</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text)', fontWeight: 500 }}>Total in hand</div>
                   <div style={{ fontSize: '1.05rem', fontWeight: 500, color: 'var(--text)' }}>{formatINR(totalSettled)}</div>
                 </div>
 
@@ -396,7 +396,7 @@ export default function EntryWizardModal({
                     justifyContent: 'center',
                     border: `1px solid ${formData.salary_paid ? 'var(--pos-line)' : 'var(--warn-line)'}`
                   }}>
-                    <Wallet size={18} />
+                    <Wallet size={16} />
                   </div>
                   <div>
                     <div style={{ fontWeight: 500, fontSize: '0.9rem', color: 'var(--text)' }}>
@@ -426,7 +426,7 @@ export default function EntryWizardModal({
                       gap: '8px',
                     }}
                   >
-                    <Clock size={15} />
+                    <Clock size={16} />
                     <span>Unpaid</span>
                   </button>
 
@@ -447,7 +447,7 @@ export default function EntryWizardModal({
                       gap: '8px',
                     }}
                   >
-                    <CheckCircle2 size={15} />
+                    <CheckCircle2 size={16} />
                     <span>Salary paid</span>
                   </button>
                 </div>
@@ -467,7 +467,7 @@ export default function EntryWizardModal({
               }}>
                 <div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-3)', fontWeight: 500, }}>
-                    Payout Breakdown ({salaryCalc.count} Parcels @ ₹18)
+                    Payout breakdown ({salaryCalc.count} parcels at ₹18)
                   </div>
                   <div style={{ fontSize: '0.9rem', fontWeight: 500, color: 'var(--text)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
                     {salaryCalc.count} × ₹18 = {salaryCalc.grossFormatted} − 1% TDS ({salaryCalc.tdsFormatted})
@@ -502,7 +502,7 @@ export default function EntryWizardModal({
               className="btn btn-primary btn-lg"
               disabled={saving}
             >
-              <Save size={18} />
+              <Save size={16} />
               <span>{saving ? 'Saving...' : (isEditing ? 'Save changes' : 'Save entry')}</span>
             </button>
           </div>
