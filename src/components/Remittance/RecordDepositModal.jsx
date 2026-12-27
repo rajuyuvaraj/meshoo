@@ -1,25 +1,22 @@
 import React, { useState, useMemo, useRef } from 'react';
-import { 
-  X, 
-  Building2, 
-  Save, 
-  AlertCircle, 
-  Calendar as CalendarIcon, 
-  CheckCircle2, 
+import {
+  X,
+  Building2,
+  Save,
+  AlertCircle,
   Trash2,
   Banknote,
-  CreditCard,
   Plus,
   Upload,
   Camera,
   FileText,
-  Eye,
-  ImageIcon
+  Eye
 } from 'lucide-react';
 import { formatINR, formatDate } from '../../utils/formatters';
 import { compressImageFile, formatFileSize } from '../../utils/fileUtils';
 import { HUB_CONFIG } from '../../config/hubSettings';
 import ReceiptViewerModal from '../Common/ReceiptViewerModal';
+import { todayStr } from '../../utils/ledger';
 
 export default function RecordDepositModal({
   initialTab = 'deposits',
@@ -37,7 +34,7 @@ export default function RecordDepositModal({
 
   // Form state for creating a new bank deposit
   const [depositDate, setDepositDate] = useState(() => {
-    return depositToEdit?.entry_date || initialDate || new Date().toISOString().split('T')[0];
+    return depositToEdit?.entry_date || initialDate || todayStr();
   });
 
   // Attached receipt / transaction slip state

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, UploadCloud, FileText, Check, AlertCircle } from 'lucide-react';
 import { formatINR } from '../../utils/formatters';
+import { todayStr } from '../../utils/ledger';
 
 export default function BulkUploadModal({ onClose, onImportSuccess }) {
   const [csvText, setCsvText] = useState('');
@@ -8,8 +9,8 @@ export default function BulkUploadModal({ onClose, onImportSuccess }) {
   const [previewData, setPreviewData] = useState([]);
 
   const SAMPLE_TEMPLATE = `Agent Name,Login Account ID,Date,Delivered,COD Orders,Online UPI,Reported COD Cash,Actual Cash Collected
-Ramesh Chandra,LOG-VNS-109,${new Date().toISOString().split('T')[0]},45,25,12000,20000,20000
-Suraj Verma,LOG-VNS-110,${new Date().toISOString().split('T')[0]},50,30,15000,24000,23900`;
+Ramesh Chandra,LOG-VNS-109,${todayStr()},45,25,12000,20000,20000
+Suraj Verma,LOG-VNS-110,${todayStr()},50,30,15000,24000,23900`;
 
   const handleLoadSample = () => {
     setCsvText(SAMPLE_TEMPLATE);
@@ -38,7 +39,7 @@ Suraj Verma,LOG-VNS-110,${new Date().toISOString().split('T')[0]},50,30,15000,24
         if (parts.length >= 4) {
           const agent_name = parts[0] || 'Rider';
           const login_account_id = parts[1] || '';
-          const entry_date = parts[2] || new Date().toISOString().split('T')[0];
+          const entry_date = parts[2] || todayStr();
           const total_delivered = Number(parts[3]) || 0;
           const cod_orders = Number(parts[4]) || 0;
           const online_received = Number(parts[5]) || 0;

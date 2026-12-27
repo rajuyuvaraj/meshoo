@@ -1,18 +1,14 @@
 import React, { useState, useMemo } from 'react';
-import { 
-  X, 
-  Plus, 
-  Edit3, 
-  Trash2, 
-  Calendar as CalendarIcon, 
-  Building2, 
-  User, 
-  Lock,
+import {
+  X,
+  Plus,
+  Edit3,
+  Trash2,
+  Calendar as CalendarIcon,
+  Building2,
+  User,
   Download,
-  FileSpreadsheet,
-  Eye,
-  Camera,
-  FileText
+  Eye
 } from 'lucide-react';
 import { formatINR, formatDate, calculateRiderSalary } from '../../utils/formatters';
 import { exportSingleDateExcel } from '../../utils/excelExport';

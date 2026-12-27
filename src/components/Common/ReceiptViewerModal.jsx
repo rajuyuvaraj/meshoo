@@ -1,17 +1,14 @@
 import React, { useState } from 'react';
-import { 
-  X, 
-  Download, 
-  ExternalLink, 
-  FileText, 
-  Image as ImageIcon, 
-  ZoomIn, 
-  ZoomOut, 
-  RotateCw, 
-  Building2, 
-  CheckCircle2, 
-  Calendar,
-  CreditCard
+import {
+  X,
+  Download,
+  ExternalLink,
+  FileText,
+  Image as ImageIcon,
+  ZoomIn,
+  ZoomOut,
+  RotateCw,
+  CheckCircle2
 } from 'lucide-react';
 import { formatINR, formatDate } from '../../utils/formatters';
 import { HUB_CONFIG } from '../../config/hubSettings';

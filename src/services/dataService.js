@@ -3,6 +3,7 @@ import { generateInitialDailyEntries, generateInitialRemittanceEntries } from '.
 import { calculateCashTally, getAuditStatus } from '../utils/formatters';
 import { saveReceiptToStorage, getReceiptFromStorage, deleteReceiptFromStorage } from '../utils/fileUtils';
 import { HUB_CONFIG } from '../config/hubSettings';
+import { todayStr } from '../utils/ledger';
 
 const FETCH_PAGE_SIZE = 500;
 
@@ -558,7 +559,7 @@ export const dataService = {
         id: `de-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
         agent_name: item.agent_name || 'Rider',
         login_account_id: item.login_account_id || '',
-        entry_date: item.entry_date || new Date().toISOString().split('T')[0],
+        entry_date: item.entry_date || todayStr(),
         hub_location: item.hub_location || HUB_CONFIG.HUB_NAME,
         total_delivered: Number(item.total_delivered) || 0,
         cod_orders: Number(item.cod_orders) || 0,

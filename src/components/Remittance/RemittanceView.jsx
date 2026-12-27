@@ -14,6 +14,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { formatINR, formatDate } from '../../utils/formatters';
+import { todayStr } from '../../utils/ledger';
 
 export default function RemittanceView({
   dailyEntries = [],
@@ -22,7 +23,7 @@ export default function RemittanceView({
   onSaveRemittance
 }) {
   const [selectedDate, setSelectedDate] = useState(() => {
-    return initialSelectedDate || new Date().toISOString().split('T')[0];
+    return initialSelectedDate || todayStr();
   });
 
   const [saving, setSaving] = useState(false);

@@ -11,6 +11,7 @@ import {
 import { formatINR, formatINRCompact, formatDate } from '../../utils/formatters';
 import { exportAllDatesExcel } from '../../utils/excelExport';
 import DenominationCalculator from '../Remittance/DenominationCalculator';
+import { getMonthTotals, todayStr } from '../../utils/ledger';
 
 const STATUS_LABELS = { balanced: 'Balanced', shortage: 'Short', surplus: 'Over' };
 
@@ -72,50 +73,10 @@ export default function CalendarView({
   }, [remittanceEntries]);
 
   // Aggregate stats for the currently viewed month
-  const monthAggregates = useMemo(() => {
-    let totalDeliveries = 0;
-    let onlinePayments = 0;
-    let codCash = 0;
-    let totalSettled = 0;
-    let netVariance = 0;
-    let totalDepositAmount = 0;
-    let broughtForward = 0; // undeposited balance from all earlier months
-
-    dailyEntries.forEach(e => {
-      if (e.entry_date && e.entry_date.startsWith(currentMonthStr)) {
-        totalDeliveries += Number(e.total_delivered) || 0;
-        onlinePayments += Number(e.online_received) || 0;
-        codCash += Number(e.actual_cash_tally) || 0;
-        totalSettled += Number(e.total_settled) || 0;
-        netVariance += Number(e.cash_variance) || 0;
-      } else if (e.entry_date && e.entry_date < currentMonthStr) {
-        broughtForward += Number(e.total_settled) || 0;
-      }
-    });
-
-    remittanceEntries.forEach(r => {
-      if (r.entry_date && r.entry_date.startsWith(currentMonthStr)) {
-        totalDepositAmount += Number(r.cash_deposited) || 0;
-      } else if (r.entry_date && r.entry_date < currentMonthStr) {
-        broughtForward -= Number(r.cash_deposited) || 0;
-      }
-    });
-
-    // Running vault balance at the end of the viewed month: balance brought forward
-    // plus Cash and Online collections minus Bank Deposited
-    const cashInVault = broughtForward + totalSettled - totalDepositAmount;
-
-    return {
-      totalDeliveries,
-      onlinePayments,
-      codCash,
-      totalDepositAmount,
-      broughtForward,
-      cashInVault,
-      totalSettled,
-      netVariance,
-    };
-  }, [dailyEntries, remittanceEntries, currentMonthStr]);
+  const monthAggregates = useMemo(
+    () => getMonthTotals(dailyEntries, remittanceEntries, currentMonthStr),
+    [dailyEntries, remittanceEntries, currentMonthStr]
+  );
 
   // Build calendar matrix
   const calendarCells = useMemo(() => {
@@ -124,7 +85,7 @@ export default function CalendarView({
     const prevMonthDays = new Date(year, month, 0).getDate();
 
     const cells = [];
-    const todayStr = new Date().toISOString().split('T')[0];
+    const today = todayStr();
 
     for (let i = firstDayIndex - 1; i >= 0; i--) {
       const dayNum = prevMonthDays - i;
@@ -160,7 +121,7 @@ export default function CalendarView({
         dayNum: day,
         isOutside: false,
         dateStr,
-        isToday: dateStr === todayStr,
+        isToday: dateStr === today,
         hasEntries,
         hasDeposits,
         agentCount: dayEntries.length,
@@ -214,7 +175,7 @@ export default function CalendarView({
   const shortMonth = viewDate.toLocaleDateString('en-IN', { month: 'long' });
   const now = new Date();
   const isCurrentMonth = year === now.getFullYear() && month === now.getMonth();
-  const defaultDate = () => currentDate || new Date().toISOString().split('T')[0];
+  const defaultDate = () => currentDate || todayStr();
   const vaultNote = cashInVault > 0 ? 'Still to be deposited' : cashInVault < 0 ? 'Deposited more than collected' : 'Fully deposited to bank';
 
   return (

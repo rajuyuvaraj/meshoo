@@ -9,7 +9,8 @@ import BulkUploadModal from './components/Common/BulkUploadModal';
 import { dataService } from './services/dataService';
 import { isSupabaseConfigured } from './services/supabaseClient';
 import { HUB_CONFIG } from './config/hubSettings';
-import { CheckCircle2, AlertCircle, Database, ShieldAlert, X } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Database, X } from 'lucide-react';
+import { todayStr } from './utils/ledger';
 
 function buildBalanceSnapshot(dailyEntries = [], remittanceEntries = []) {
   const totalSettled = dailyEntries.reduce((sum, entry) => sum + (Number(entry.total_settled) || 0), 0);
@@ -67,13 +68,13 @@ export default function App() {
   const [selectedDateDetail, setSelectedDateDetail] = useState(null);
   const [entryModalState, setEntryModalState] = useState({
     isOpen: false,
-    date: new Date().toISOString().split('T')[0],
+    date: todayStr(),
     entryToEdit: null,
   });
 
   const [depositModalState, setDepositModalState] = useState({
     isOpen: false,
-    date: new Date().toISOString().split('T')[0],
+    date: todayStr(),
     depositToEdit: null,
     suggestedAmount: 0,
   });
@@ -191,7 +192,7 @@ export default function App() {
   const handleOpenEntryModal = (date, entryToEdit = null) => {
     setEntryModalState({
       isOpen: true,
-      date: date || new Date().toISOString().split('T')[0],
+      date: date || todayStr(),
       entryToEdit,
     });
   };
@@ -256,7 +257,7 @@ export default function App() {
     setDepositModalState({
       isOpen: true,
       tab: isTab ? tabOrDate : 'deposits',
-      date: !isTab && tabOrDate ? tabOrDate : new Date().toISOString().split('T')[0],
+      date: !isTab && tabOrDate ? tabOrDate : todayStr(),
       depositToEdit,
       suggestedAmount: Math.max(0, suggestedAmount),
     });
