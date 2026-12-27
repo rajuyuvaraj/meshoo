@@ -142,6 +142,36 @@ async function getAuthenticatedUserId() {
   }
 }
 
+const LOCAL_TALLY_KEY = 'vns_manager_denomination_tally';
+
+async function readTallyRow() {
+  if (!isSupabaseConfigured) return JSON.parse(localStorage.getItem(LOCAL_TALLY_KEY) || '{}');
+  const userId = await getAuthenticatedUserId();
+  if (!userId) throw new Error('Not signed in');
+  const { data, error } = await supabase.from('denomination_tallies').select('counts').eq('user_id', userId).maybeSingle();
+  if (error) throw error;
+  return data?.counts || {};
+}
+
+// One at a time, or two saves at once could each write back the other's old part
+let tallyQueue = Promise.resolve();
+function updateTallyRow(changes) {
+  const save = tallyQueue.then(async () => {
+    const counts = { ...(await readTallyRow()), ...changes };
+    if (!isSupabaseConfigured) {
+      localStorage.setItem(LOCAL_TALLY_KEY, JSON.stringify(counts));
+      return;
+    }
+    const { error } = await supabase.from('denomination_tallies').upsert(
+      { user_id: await getAuthenticatedUserId(), counts, updated_at: new Date().toISOString() },
+      { onConflict: 'user_id' },
+    );
+    if (error) throw error;
+  });
+  tallyQueue = save.catch(() => {});
+  return save;
+}
+
 export const dataService = {
   // --------------------------------------------------------------------------
   // AUTHENTICATION & SECURITY (Issues #1, #3 & Demo Mode)
@@ -833,7 +863,7 @@ export const dataService = {
     }
 
     try {
-      const saved = localStorage.getItem('vns_manager_denomination_tally');
+      const saved = localStorage.getItem(LOCAL_TALLY_KEY);
       return normalizeDenominationCounts(saved ? JSON.parse(saved) : {});
     } catch (err) {
       console.warn('Failed to load local denomination tally:', err);
@@ -841,40 +871,17 @@ export const dataService = {
     }
   },
 
-  async saveDenominationTally(counts) {
-    const normalized = normalizeDenominationCounts(counts);
+  // The counts and the notes share one saved row, so each save keeps the other's part.
+  // Failures throw, so the screen never says "Saved" when it was not.
+  async saveDenominationTally({ notes, ...counts }) {
+    await updateTallyRow(counts);
+  },
 
-    if (isSupabaseConfigured && supabase) {
-      try {
-        const userId = await getAuthenticatedUserId();
-        if (userId) {
-          const payload = {
-            user_id: userId,
-            counts: normalized,
-            updated_at: new Date().toISOString(),
-          };
+  async getNotes() {
+    return (await readTallyRow()).notes || '';
+  },
 
-          const { error } = await supabase
-            .from('denomination_tallies')
-            .upsert(payload, { onConflict: 'user_id' });
-
-          if (!error) {
-            return normalized;
-          }
-
-          console.warn('Supabase denomination tally save error:', error.message);
-        }
-      } catch (err) {
-        console.warn('Supabase denomination tally save exception:', err);
-      }
-    }
-
-    try {
-      localStorage.setItem('vns_manager_denomination_tally', JSON.stringify(normalized));
-    } catch (err) {
-      console.warn('Failed to persist local denomination tally:', err);
-    }
-
-    return normalized;
-  }
+  async saveNotes(notes) {
+    await updateTallyRow({ notes });
+  },
 };

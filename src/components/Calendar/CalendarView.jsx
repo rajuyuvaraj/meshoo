@@ -11,6 +11,7 @@ import {
 import { formatINR, formatINRCompact, formatDate } from '../../utils/formatters';
 import { exportAllDatesExcel } from '../../utils/excelExport';
 import DenominationCalculator from '../Remittance/DenominationCalculator';
+import Notes from '../Common/Notes';
 import { Rolling, Rosette } from '../Common/Engraving';
 import { flyNotes, prefersReducedMotion } from '../../utils/motion';
 import { rupeesInWords } from '../../utils/words';
@@ -446,6 +447,7 @@ export default function CalendarView({
       </section>
 
       <DenominationCalculator />
+      <Notes />
 
       {/* Phones only: the toolbar button scrolls out of reach there */}
       <button type="button" className="fab-add" onClick={() => onOpenWizard(defaultDate())}>
