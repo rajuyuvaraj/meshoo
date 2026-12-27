@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { RotateCcw, Copy, Check, Save } from 'lucide-react';
 import { formatINR } from '../../utils/formatters';
 import { Rolling } from '../Common/Engraving';
+import { toPaise } from '../../utils/ledger';
 import { dataService } from '../../services/dataService';
 
 const DEFAULT_COUNTS = {
@@ -136,11 +137,11 @@ export default function DenominationCalculator() {
     });
 
     const onlineAmount = Number(counts.online) || 0;
-    const totalCash = totalPhysicalCash + onlineAmount; // Physical Notes + Online UPI
+    const totalCash = toPaise(totalPhysicalCash + onlineAmount); // Physical Notes + Online UPI
     const totalCollection = Number(counts.totalCollection) || 0;
     
     // Difference / Pending: Total Cash vs Total Collection
-    const pendingDifference = totalCollection > 0 ? (totalCash - totalCollection) : 0;
+    const pendingDifference = totalCollection > 0 ? toPaise(totalCash - totalCollection) : 0;
 
     return {
       rowDetails,

@@ -12,14 +12,15 @@ import { HUB_CONFIG } from '../config/hubSettings';
  */
 export function formatINR(amount, options = {}) {
   const { showSymbol = true, showParenthesesForNegative = true } = options;
-  const num = Number(amount) || 0;
+  const num = Math.round((Number(amount) || 0) * 100) / 100;
   const isNegative = num < 0;
   const absValue = Math.abs(num);
 
-  // Format with en-IN locale
+  // Paise are shown only when there are some
+  const digits = Number.isInteger(num) ? 0 : 2;
   const formattedAbs = new Intl.NumberFormat('en-IN', {
-    maximumFractionDigits: 0,
-    minimumFractionDigits: 0,
+    maximumFractionDigits: digits,
+    minimumFractionDigits: digits,
   }).format(absValue);
 
   const symbolStr = showSymbol ? '₹' : '';

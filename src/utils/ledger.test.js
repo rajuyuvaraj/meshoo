@@ -1,7 +1,7 @@
 process.env.TZ = 'Asia/Kolkata';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getMonthTotals, getShortAndOver, todayStr } from './ledger.js';
+import { getMonthTotals, getShortAndOver, getVaultBalanceOn, todayStr, withTotals } from './ledger.js';
 
 const entry = (entry_date, online, cash, target) => ({
   entry_date, online_received: online, actual_cash_tally: cash,
@@ -28,4 +28,16 @@ test('a surplus does not hide another rider\'s shortage', () => {
   assert.deepEqual(getShortAndOver(day), { short: 100, over: 100 });
   const month = getMonthTotals(day, [], '2026-12');
   assert.deepEqual([month.netVariance, month.short, month.over], [0, 100, 100]);
+});
+
+test('old saved variance is replaced and paise cancel out exactly', () => {
+  const old = { online_received: '400.10', actual_cash_tally: 600.20, reported_cod_cash: 1000.30, total_settled: 0, cash_variance: -400.10 };
+  const { total_settled, cash_variance } = withTotals(old);
+  assert.deepEqual([total_settled, cash_variance], [1000.3, 0]);
+});
+
+test('vault on a day includes earlier days and only the deposits made by then', () => {
+  const entries = [entry('2026-11-30', 0, 1000, 1000), entry('2026-12-02', 200, 300, 500)];
+  const deposits = [{ entry_date: '2026-12-01', cash_deposited: '1000.00' }];
+  assert.deepEqual(['2026-11-30', '2026-12-01', '2026-12-02'].map(d => getVaultBalanceOn(entries, deposits, d)), [1000, 0, 500]);
 });

@@ -3,7 +3,7 @@ import { generateInitialDailyEntries, generateInitialRemittanceEntries } from '.
 import { calculateCashTally, getAuditStatus } from '../utils/formatters';
 import { saveReceiptToStorage, getReceiptFromStorage, deleteReceiptFromStorage } from '../utils/fileUtils';
 import { HUB_CONFIG } from '../config/hubSettings';
-import { todayStr } from '../utils/ledger';
+import { todayStr, withTotals } from '../utils/ledger';
 
 const FETCH_PAGE_SIZE = 500;
 
@@ -51,6 +51,12 @@ function resolveSalaryPaid(item) {
     }
   }
   return false;
+}
+
+// Entries saved by older versions hold a variance that ignored online payments
+function readEntry(row) {
+  const entry = withTotals(row);
+  return { ...entry, audit_status: getAuditStatus(entry.cash_variance), salary_paid: resolveSalaryPaid(row) };
 }
 
 // Convert Base64 Data URL to a Blob for Supabase Storage uploads
@@ -357,10 +363,7 @@ export const dataService = {
       // An empty list would be counted as ₹0 collected, so a failed load must throw
       if (error) throw new Error(`Failed to load rider entries: ${error.message}`);
 
-      return data.map(row => ({
-        ...row,
-        salary_paid: resolveSalaryPaid(row),
-      }));
+      return data.map(readEntry);
     }
 
     // LocalStorage path — runs only in demo mode (Supabase not configured)
@@ -376,10 +379,7 @@ export const dataService = {
 
     const paginated = limit ? filtered.slice(offset, offset + limit) : filtered;
 
-    return paginated.map(row => ({
-      ...row,
-      salary_paid: resolveSalaryPaid(row),
-    })).sort((a, b) => (a.entry_date < b.entry_date ? 1 : -1));
+    return paginated.map(readEntry).sort((a, b) => (a.entry_date < b.entry_date ? 1 : -1));
   },
 
   async saveDailyEntry(entry) {
@@ -391,8 +391,9 @@ export const dataService = {
 
     const onlineReceived = Number(entry.online_received) || 0;
     const reportedCodCash = Number(entry.reported_cod_cash) || 0;
-    const totalSettled = onlineReceived + actualCashTally;
-    const cashVariance = totalSettled - reportedCodCash;
+    const { total_settled: totalSettled, cash_variance: cashVariance } = withTotals({
+      online_received: onlineReceived, actual_cash_tally: actualCashTally, reported_cod_cash: reportedCodCash,
+    });
     const auditStatus = getAuditStatus(cashVariance);
     const isSalaryPaid = Boolean(entry.salary_paid);
 

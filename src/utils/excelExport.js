@@ -1,7 +1,7 @@
 import * as XLSX from 'xlsx';
 import { calculateRiderSalary } from './formatters';
 import { HUB_CONFIG } from '../config/hubSettings';
-import { todayStr } from './ledger';
+import { todayStr, toPaise } from './ledger';
 
 /**
  * Downloads single date Excel sheet
@@ -65,8 +65,8 @@ export function exportSingleDateExcel(dateStr, entries = [], deposits = [], dayS
     { 'Metric': 'Total Settled (₹)', 'Value': dayStats.totalSettled ?? 0 },
     { 'Metric': 'Net Cash Variance (₹)', 'Value': dayStats.cashVariance ?? 0 },
     { 'Metric': 'Total Bank Cash Deposited (₹)', 'Value': dayStats.totalDeposited ?? 0 },
-    { 'Metric': 'Vault Cash in Hand (₹)', 'Value': dayStats.dayVaultBalance ?? 0 },
-    { 'Metric': 'Total Rider Net Salary Payout (₹)', 'Value': totalNetSalary },
+    { 'Metric': 'Vault in Hand at End of Day (₹)', 'Value': dayStats.dayVaultBalance ?? 0 },
+    { 'Metric': 'Total Rider Net Salary Payout (₹)', 'Value': toPaise(totalNetSalary) },
   ];
 
   const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
@@ -170,8 +170,12 @@ export function exportAllDatesExcel(dailyEntries = [], remittanceEntries = []) {
     dateMap[d].deposited += Number(dep.cash_deposited) || 0;
   });
 
-  const dailyAggregateRows = Object.values(dateMap)
-    .sort((a, b) => (a.date < b.date ? 1 : -1))
+  let vault = 0;
+  const days = Object.values(dateMap).sort((a, b) => (a.date < b.date ? -1 : 1));
+  days.forEach(row => { vault = row.vault = toPaise(vault + row.settled - row.deposited); });
+
+  const dailyAggregateRows = days
+    .reverse()
     .map(row => ({
       'Date': row.date,
       'Riders Count': row.riderCount,
@@ -182,7 +186,7 @@ export function exportAllDatesExcel(dailyEntries = [], remittanceEntries = []) {
       'Total Settled (₹)': row.settled,
       'Net Variance (₹)': row.variance,
       'Bank Deposited (₹)': row.deposited,
-      'Vault in Hand (₹)': row.settled - row.deposited,
+      'Vault in Hand at End of Day (₹)': row.vault,
     }));
 
   const wsDaily = XLSX.utils.json_to_sheet(dailyAggregateRows.length > 0 ? dailyAggregateRows : [

@@ -11,9 +11,10 @@ function words(n) {
   return n % 10 ? `${TENS[Math.floor(n / 10)]}-${ONES[n % 10]}` : TENS[n / 10];
 }
 
-/** Whole rupees in words, as printed on a note: 147550 is "One lakh forty-seven thousand five hundred fifty rupees". */
+/** Rupees in words, as printed on a note: 147550 is "One lakh forty-seven thousand five hundred fifty rupees". */
 export function rupeesInWords(amount) {
-  const n = Math.round(Math.abs(Number(amount) || 0));
-  const text = `${amount < 0 && n ? 'minus ' : ''}${words(n) || 'zero'} ${n === 1 ? 'rupee' : 'rupees'}`;
+  const paise = Math.round(Math.abs(Number(amount) || 0) * 100);
+  const n = Math.floor(paise / 100);
+  const text = `${amount < 0 && paise ? 'minus ' : ''}${words(n) || 'zero'} ${n === 1 ? 'rupee' : 'rupees'}${paise % 100 ? ` and ${words(paise % 100)} paise` : ''}`;
   return text[0].toUpperCase() + text.slice(1);
 }

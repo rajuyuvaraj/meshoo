@@ -3,6 +3,23 @@ export function todayStr(now = new Date()) {
   return now.toLocaleDateString('sv-SE');
 }
 
+/** Rounded to paise, so decimal amounts that should cancel out give exactly 0. */
+export const toPaise = n => Math.round(n * 100) / 100;
+
+/** Total and variance worked out from the amounts entered, never trusted from an older saved copy. */
+export function withTotals(entry) {
+  const total_settled = toPaise((Number(entry.online_received) || 0) + (Number(entry.actual_cash_tally) || 0));
+  return { ...entry, total_settled, cash_variance: toPaise(total_settled - (Number(entry.reported_cod_cash) || 0)) };
+}
+
+/** Money in the vault at the end of a day (YYYY-MM-DD): everything collected so far minus everything deposited. */
+export function getVaultBalanceOn(dailyEntries, remittanceEntries, dateStr) {
+  let balance = 0;
+  dailyEntries.forEach(e => { if (e.entry_date <= dateStr) balance += Number(e.total_settled) || 0; });
+  remittanceEntries.forEach(r => { if (r.entry_date <= dateStr) balance -= Number(r.cash_deposited) || 0; });
+  return toPaise(balance);
+}
+
 /** Short and over amounts kept apart, so one rider's surplus never hides another's shortage. */
 export function getShortAndOver(entries) {
   let short = 0;
@@ -12,7 +29,7 @@ export function getShortAndOver(entries) {
     if (variance < 0) short -= variance;
     else over += variance;
   });
-  return { short, over };
+  return { short: toPaise(short), over: toPaise(over) };
 }
 
 /** Totals for one month (YYYY-MM), plus the vault balance carried through to its end. */
@@ -53,13 +70,13 @@ export function getMonthTotals(dailyEntries, remittanceEntries, monthStr) {
 
   return {
     totalDeliveries,
-    onlinePayments,
-    codCash,
-    totalDepositAmount,
-    broughtForward,
-    cashInVault,
-    totalSettled,
-    netVariance,
+    onlinePayments: toPaise(onlinePayments),
+    codCash: toPaise(codCash),
+    totalDepositAmount: toPaise(totalDepositAmount),
+    broughtForward: toPaise(broughtForward),
+    cashInVault: toPaise(cashInVault),
+    totalSettled: toPaise(totalSettled),
+    netVariance: toPaise(netVariance),
     short,
     over,
   };

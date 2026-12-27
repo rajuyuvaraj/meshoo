@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { formatINR, getAuditStatus, calculateRiderSalary } from '../../utils/formatters';
 import { HUB_CONFIG } from '../../config/hubSettings';
-import { todayStr } from '../../utils/ledger';
+import { todayStr, withTotals } from '../../utils/ledger';
 
 export default function EntryWizardModal({
   initialDate,
@@ -45,10 +45,11 @@ export default function EntryWizardModal({
   const cashCollectedByFE = Number(formData.cash_collected_fe) || 0;
 
   // Total Settled = Online Received + Cash Collected by FE
-  const totalSettled = onlineReceived + cashCollectedByFE;
+  const { total_settled: totalSettled, cash_variance: cashVariance } = withTotals({
+    online_received: onlineReceived, actual_cash_tally: cashCollectedByFE, reported_cod_cash: reportedCodCash,
+  });
 
   // Cash Variance = (Online Received + Cash Collected by FE) - Reported COD Cash (App)
-  const cashVariance = totalSettled - reportedCodCash;
   const auditStatus = getAuditStatus(cashVariance);
 
   // Rider Salary Calculation (₹18 per delivered parcel - 1% TDS)
@@ -71,7 +72,7 @@ export default function EntryWizardModal({
   };
 
   const handleNumberChange = (field, value) => {
-    const num = value === '' ? '' : Math.max(0, parseInt(value, 10) || 0);
+    const num = value === '' ? '' : Math.max(0, (field === 'total_delivered' ? parseInt(value, 10) : parseFloat(value)) || 0);
     setFormData(prev => ({ ...prev, [field]: num }));
   };
 
@@ -261,6 +262,7 @@ export default function EntryWizardModal({
                     <input
                       type="number"
                       min="0"
+                      step="0.01"
                       className="form-input"
                       placeholder="0"
                       value={formData.reported_cod_cash}
@@ -282,6 +284,7 @@ export default function EntryWizardModal({
                     <input
                       type="number"
                       min="0"
+                      step="0.01"
                       className="form-input"
                       placeholder="0"
                       value={formData.online_received}
@@ -303,6 +306,7 @@ export default function EntryWizardModal({
                     <input
                       type="number"
                       min="0"
+                      step="0.01"
                       className="form-input"
                       style={{ borderColor: 'var(--line-strong)', backgroundColor: 'var(--surface-2)', fontWeight: 500, color: 'var(--text)' }}
                       placeholder="0"

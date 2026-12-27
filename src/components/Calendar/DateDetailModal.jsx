@@ -18,6 +18,7 @@ export default function DateDetailModal({
   dateStr, 
   entries = [], 
   deposits = [],
+  vaultBalance = 0, // at the end of this day, earlier days included
   onClose, 
   onAddAgentEntry, 
   onEditEntry, 
@@ -51,8 +52,6 @@ export default function DateDetailModal({
     });
 
     const totalDeposited = deposits.reduce((sum, d) => sum + (Number(d.cash_deposited) || 0), 0);
-    // Vault balance is Total Collections Settled (Cash + Online) minus Bank Deposited
-    const dayVaultBalance = totalSettled - totalDeposited;
 
     let status = 'empty';
     if (entries.length > 0) {
@@ -71,10 +70,10 @@ export default function DateDetailModal({
       totalSettled,
       cashVariance,
       totalDeposited,
-      dayVaultBalance,
+      dayVaultBalance: vaultBalance,
       status,
     };
-  }, [entries, deposits]);
+  }, [entries, deposits, vaultBalance]);
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -150,13 +149,13 @@ export default function DateDetailModal({
               border: `1px solid ${dayStats.dayVaultBalance > 0 ? 'var(--warn-line)' : 'var(--pos-line)'}`
             }}>
               <div style={{ fontSize: '0.75rem', color: dayStats.dayVaultBalance > 0 ? 'var(--warn)' : 'var(--pos)', fontWeight: 500 }}>
-                In hand for this day
+                In hand at end of day
               </div>
               <div style={{ fontSize: '1.15rem', fontWeight: 500, color: dayStats.dayVaultBalance > 0 ? 'var(--warn)' : 'var(--pos)' }}>
                 {formatINR(dayStats.dayVaultBalance)}
               </div>
               <div style={{ fontSize: '0.75rem', color: dayStats.dayVaultBalance > 0 ? 'var(--warn)' : 'var(--pos)', marginTop: '2px' }}>
-                {dayStats.dayVaultBalance > 0 ? `Total collections (${formatINR(dayStats.totalSettled)}) − deposited (${formatINR(dayStats.totalDeposited)})` : dayStats.dayVaultBalance < 0 ? 'Deposited more than collected' : 'Fully deposited'}
+                {dayStats.dayVaultBalance > 0 ? 'Earlier days included' : dayStats.dayVaultBalance < 0 ? 'Deposited more than collected' : 'Fully deposited'}
               </div>
             </div>
           </div>
@@ -362,7 +361,7 @@ export default function DateDetailModal({
               <button
                 className="btn btn-secondary btn-sm"
                 style={{ background: 'var(--surface-2)', borderColor: 'var(--line)', color: 'var(--text)', fontWeight: 500 }}
-                onClick={() => onOpenDepositModal(dateStr, dayStats.dayVaultBalance)}
+                onClick={() => onOpenDepositModal(dateStr)}
               >
                 <Building2 size={16} />
                 <span>Record bank deposit</span>
@@ -384,13 +383,13 @@ export default function DateDetailModal({
                     No bank cash deposit recorded for {formatDate(dateStr, 'short')}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text)' }}>
-                    In hand to deposit: <strong>{formatINR(dayStats.dayVaultBalance)}</strong>
+                    In hand at end of day: <strong>{formatINR(dayStats.dayVaultBalance)}</strong>
                   </div>
                 </div>
 
                 <button
                   className="btn btn-primary btn-sm"
-                  onClick={() => onOpenDepositModal(dateStr, dayStats.dayVaultBalance)}
+                  onClick={() => onOpenDepositModal(dateStr)}
                 >
                   <Building2 size={16} />
                   <span>Record deposit</span>

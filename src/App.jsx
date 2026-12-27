@@ -13,12 +13,12 @@ import { HUB_CONFIG } from './config/hubSettings';
 import { CheckCircle2, AlertCircle, Database, X } from 'lucide-react';
 import { Lorry, Rolling } from './components/Common/Engraving';
 import { prefersReducedMotion } from './utils/motion';
-import { todayStr } from './utils/ledger';
+import { todayStr, toPaise, getVaultBalanceOn } from './utils/ledger';
 
 function buildBalanceSnapshot(dailyEntries = [], remittanceEntries = []) {
-  const totalSettled = dailyEntries.reduce((sum, entry) => sum + (Number(entry.total_settled) || 0), 0);
-  const totalDeposited = remittanceEntries.reduce((sum, entry) => sum + (Number(entry.cash_deposited) || 0), 0);
-  const netInHand = totalSettled - totalDeposited;
+  const totalSettled = toPaise(dailyEntries.reduce((sum, entry) => sum + (Number(entry.total_settled) || 0), 0));
+  const totalDeposited = toPaise(remittanceEntries.reduce((sum, entry) => sum + (Number(entry.cash_deposited) || 0), 0));
+  const netInHand = toPaise(totalSettled - totalDeposited);
 
   return {
     totalSettled,
@@ -38,6 +38,15 @@ export default function App() {
       return 'light';
     }
   });
+
+  // Browsers change a focused number box on scroll, which would silently alter an amount
+  useEffect(() => {
+    const leaveNumberBox = () => {
+      if (document.activeElement?.type === 'number') document.activeElement.blur();
+    };
+    window.addEventListener('wheel', leaveNumberBox, { capture: true, passive: true });
+    return () => window.removeEventListener('wheel', leaveNumberBox, { capture: true });
+  }, []);
 
   // Sync theme with DOM and localStorage
   useEffect(() => {
@@ -89,7 +98,6 @@ export default function App() {
     isOpen: false,
     date: todayStr(),
     depositToEdit: null,
-    suggestedAmount: 0,
   });
 
   const [showBulkUpload, setShowBulkUpload] = useState(false);
@@ -262,19 +270,18 @@ export default function App() {
   };
 
   // Bank Deposit Modal actions
-  const handleOpenDepositModal = (tabOrDate = 'deposits', suggestedAmount = 0, depositToEdit = null) => {
+  const handleOpenDepositModal = (tabOrDate = 'deposits', depositToEdit = null) => {
     const isTab = tabOrDate === 'deposits' || tabOrDate === 'collections';
     setDepositModalState({
       isOpen: true,
       tab: isTab ? tabOrDate : 'deposits',
       date: !isTab && tabOrDate ? tabOrDate : todayStr(),
       depositToEdit,
-      suggestedAmount: Math.max(0, suggestedAmount),
     });
   };
 
   const handleCloseDepositModal = () => {
-    setDepositModalState({ isOpen: false, tab: 'deposits', date: null, depositToEdit: null, suggestedAmount: 0 });
+    setDepositModalState({ isOpen: false, tab: 'deposits', date: null, depositToEdit: null });
   };
 
   const handleSaveDeposit = async (depositData) => {
@@ -367,7 +374,7 @@ export default function App() {
           currentDate={selectedDateDetail}
           onSelectDate={dateStr => setSelectedDateDetail(dateStr)}
           onOpenWizard={dateStr => handleOpenEntryModal(dateStr)}
-          onOpenDepositModal={(dateStr, vaultAmt) => handleOpenDepositModal(dateStr, vaultAmt)}
+          onOpenDepositModal={dateStr => handleOpenDepositModal(dateStr)}
           onDeleteDailyEntry={handleDeleteDailyEntry}
           onDeleteDeposit={handleDeleteDeposit}
           introReady={!postLoginBalanceOpen}
@@ -380,6 +387,7 @@ export default function App() {
           dateStr={selectedDateDetail}
           entries={activeDateEntries}
           deposits={activeDateDeposits}
+          vaultBalance={getVaultBalanceOn(dailyEntries, remittanceEntries, selectedDateDetail)}
           onClose={() => setSelectedDateDetail(null)}
           onAddAgentEntry={dateStr => {
             handleOpenEntryModal(dateStr);
@@ -388,7 +396,7 @@ export default function App() {
             handleOpenEntryModal(entry.entry_date, entry);
           }}
           onDeleteEntry={handleDeleteDailyEntry}
-          onOpenDepositModal={(dateStr, vaultAmt) => handleOpenDepositModal(dateStr, vaultAmt)}
+          onOpenDepositModal={dateStr => handleOpenDepositModal(dateStr)}
           onDeleteDeposit={handleDeleteDeposit}
           onToggleSalary={handleToggleSalary}
         />
@@ -411,7 +419,6 @@ export default function App() {
           initialTab={depositModalState.tab || 'deposits'}
           initialDate={depositModalState.date}
           depositToEdit={depositModalState.depositToEdit}
-          suggestedAmount={depositModalState.suggestedAmount}
           dailyEntries={dailyEntries}
           remittanceEntries={remittanceEntries}
           onClose={handleCloseDepositModal}

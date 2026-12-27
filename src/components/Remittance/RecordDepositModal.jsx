@@ -16,13 +16,12 @@ import { formatINR, formatDate } from '../../utils/formatters';
 import { compressImageFile, formatFileSize } from '../../utils/fileUtils';
 import { HUB_CONFIG } from '../../config/hubSettings';
 import ReceiptViewerModal from '../Common/ReceiptViewerModal';
-import { todayStr } from '../../utils/ledger';
+import { todayStr, toPaise, getVaultBalanceOn } from '../../utils/ledger';
 
 export default function RecordDepositModal({
   initialTab = 'deposits',
   initialDate,
   depositToEdit = null,
-  suggestedAmount = 0,
   dailyEntries = [],
   remittanceEntries = [],
   onClose,
@@ -70,7 +69,7 @@ export default function RecordDepositModal({
 
     const totalDeposited = remittanceEntries.reduce((sum, r) => sum + (Number(r.cash_deposited) || 0), 0);
     // Vault balance includes both Cash and Online collections minus Bank Deposited
-    const pendingVault = totalInHand - totalDeposited;
+    const pendingVault = toPaise(totalInHand - totalDeposited);
 
     return {
       totalOnline,
@@ -86,10 +85,9 @@ export default function RecordDepositModal({
     if (depositToEdit?.cash_deposited != null) {
       return depositToEdit.cash_deposited;
     }
-    if (suggestedAmount > 0) {
-      return suggestedAmount;
-    }
-    return aggregates.pendingVault > 0 ? aggregates.pendingVault : '';
+    // What was in the vault that day, less anything deposited since
+    const available = Math.min(getVaultBalanceOn(dailyEntries, remittanceEntries, depositDate), aggregates.pendingVault);
+    return available > 0 ? available : '';
   });
 
   const [saving, setSaving] = useState(false);
@@ -368,7 +366,8 @@ export default function RecordDepositModal({
                           <span className="input-prefix" style={{ color: 'var(--text)', fontWeight: 500 }}>₹</span>
                           <input
                             type="number"
-                            min="1"
+                            min="0.01"
+                            step="0.01"
                             className="form-input"
                             required
                             style={{ fontWeight: 500, color: 'var(--text)', fontSize: '1.1rem' }}
