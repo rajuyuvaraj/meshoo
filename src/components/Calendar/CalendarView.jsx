@@ -3,26 +3,16 @@ import {
   ChevronLeft, 
   ChevronRight, 
   ChevronDown,
-  ChevronUp,
   Plus, 
-  Package, 
-  CreditCard, 
-  Banknote, 
-  TrendingUp, 
-  AlertTriangle,
   Building2,
-  Lock,
-  ArrowDownRight,
-  ArrowUpRight,
-  Calendar as CalendarIcon,
-  Trash2,
-  Edit3,
   User,
   Download
 } from 'lucide-react';
-import { formatINR, formatDate } from '../../utils/formatters';
+import { formatINR, formatINRCompact, formatDate } from '../../utils/formatters';
 import { exportAllDatesExcel } from '../../utils/excelExport';
 import DenominationCalculator from '../Remittance/DenominationCalculator';
+
+const STATUS_LABELS = { balanced: 'Balanced', shortage: 'Short', surplus: 'Over' };
 
 export default function CalendarView({ 
   dailyEntries = [], 
@@ -127,18 +117,6 @@ export default function CalendarView({
     };
   }, [dailyEntries, remittanceEntries, currentMonthStr]);
 
-  // Today's collections for quick calculator target preset
-  const todayStr = new Date().toISOString().split('T')[0];
-  const todaySettled = useMemo(() => {
-    const todayEntries = entriesByDate.get(todayStr) || [];
-    return todayEntries.reduce((sum, e) => sum + (Number(e.total_settled) || 0), 0);
-  }, [entriesByDate, todayStr]);
-
-  const todayCash = useMemo(() => {
-    const todayEntries = entriesByDate.get(todayStr) || [];
-    return todayEntries.reduce((sum, e) => sum + (Number(e.actual_cash_tally) || 0), 0);
-  }, [entriesByDate, todayStr]);
-
   // Build calendar matrix
   const calendarCells = useMemo(() => {
     const firstDayIndex = new Date(year, month, 1).getDay();
@@ -208,7 +186,7 @@ export default function CalendarView({
         type: 'collection',
         date: entry.entry_date,
         title: entry.agent_name,
-        subtitle: `${entry.total_delivered} Parcels • ${entry.login_account_id || 'LOG-VNS'}`,
+        subtitle: `${entry.total_delivered} parcels, ${entry.login_account_id || 'LOG-VNS'}`,
         amount: Number(entry.actual_cash_tally) || 0,
         online: Number(entry.online_received) || 0,
         variance: Number(entry.cash_variance) || 0,
@@ -232,188 +210,123 @@ export default function CalendarView({
     return list.sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 8);
   }, [dailyEntries, remittanceEntries]);
 
+  const { broughtForward, totalSettled, totalDepositAmount, cashInVault, netVariance } = monthAggregates;
+  const shortMonth = viewDate.toLocaleDateString('en-IN', { month: 'long' });
+  const now = new Date();
+  const isCurrentMonth = year === now.getFullYear() && month === now.getMonth();
+  const defaultDate = () => currentDate || new Date().toISOString().split('T')[0];
+  const vaultNote = cashInVault > 0 ? 'Still to be deposited' : cashInVault < 0 ? 'Deposited more than collected' : 'Fully deposited to bank';
+
   return (
     <div className="calendar-view-container">
-      {/* Top Comprehensive KPI Summary Strip */}
+      {/* Month figures: the vault ledger leads, everything else supports it */}
       <div className="kpi-grid">
-        <div className="kpi-card delivery">
-          <div className="kpi-label">
-            <span>Total Deliveries</span>
-            <Package size={14} color="#0284c7" />
-          </div>
-          <div className="kpi-value">{monthAggregates.totalDeliveries.toLocaleString('en-IN')}</div>
-          <div className="kpi-subtext">Parcels closed this month</div>
-        </div>
-
-        <div className="kpi-card online">
-          <div className="kpi-label">
-            <span>Online Payments</span>
-            <CreditCard size={14} color="#059669" />
-          </div>
-          <div className="kpi-value">{formatINR(monthAggregates.onlinePayments)}</div>
-          <div className="kpi-subtext">UPI / Prepaid / QR</div>
-        </div>
-
-        <div 
-          className="kpi-card cash" 
-          style={{ cursor: 'pointer' }}
-          onClick={() => onOpenDepositModal('collections')}
-          title="Click to view all collections"
-        >
-          <div className="kpi-label">
-            <span>Total In-Hand Collections</span>
-            <Banknote size={14} color="#d97706" />
-          </div>
-          <div className="kpi-value">{formatINR(monthAggregates.totalSettled)}</div>
-          <div className="kpi-subtext">Online ({formatINR(monthAggregates.onlinePayments)}) + Cash ({formatINR(monthAggregates.codCash)})</div>
-        </div>
-
-        <div 
-          className="kpi-card deposit" 
-          style={{ cursor: 'pointer' }}
+        <button
+          type="button"
+          className="vault-card"
           onClick={() => onOpenDepositModal('deposits')}
-          title="Click to view all bank deposit transactions & record deposit"
+          title="Record a deposit for the money in hand"
         >
-          <div className="kpi-label">
-            <span>Bank Deposited</span>
-            <Building2 size={14} color="#0d9488" />
-          </div>
-          <div className="kpi-value" style={{ color: '#0d9488' }}>
-            {formatINR(monthAggregates.totalDepositAmount)}
-          </div>
-          <div className="kpi-subtext">Total deposited to bank</div>
-        </div>
+          <span className="vault-main">
+            <span className="kpi-label">Net in-hand / vault</span>
+            <span className={`vault-value ${cashInVault < 0 ? 'negative' : ''}`}>{formatINR(cashInVault)}</span>
+            <span className="kpi-subtext">{vaultNote}, {isCurrentMonth ? 'as of today' : `end of ${monthName}`}</span>
+          </span>
+          <span className="ledger">
+            <span className="ledger-row">
+              <span>From previous months</span>
+              <span>{formatINR(broughtForward)}</span>
+            </span>
+            <span className="ledger-row">
+              <span>Collected in {shortMonth}</span>
+              <span>+ {formatINR(totalSettled)}</span>
+            </span>
+            <span className="ledger-row">
+              <span>Deposited in {shortMonth}</span>
+              <span>− {formatINR(totalDepositAmount)}</span>
+            </span>
+            <span className="ledger-row ledger-total">
+              <span>In hand</span>
+              <span>{formatINR(cashInVault)}</span>
+            </span>
+          </span>
+        </button>
 
-        <div 
-          className={`kpi-card ${monthAggregates.cashInVault > 0 ? 'cash' : 'balanced'}`} 
-          style={{ cursor: 'pointer' }}
-          onClick={() => onOpenDepositModal('deposits')}
-          title="Click to record deposit for pending vault cash"
-        >
-          <div className="kpi-label">
-            <span>Net In-Hand / Vault</span>
-            <Lock size={14} color={monthAggregates.cashInVault > 0 ? '#d97706' : '#10b981'} />
+        <div className="kpi-panel">
+          <button type="button" className="kpi-cell wide" onClick={() => onOpenDepositModal('collections')} title="View all collections">
+            <span className="kpi-label">Total collections</span>
+            <span className="kpi-value">{formatINR(totalSettled)}</span>
+            <span className="kpi-subtext">{formatINR(monthAggregates.onlinePayments)} online, {formatINR(monthAggregates.codCash)} cash</span>
+          </button>
+          <button type="button" className="kpi-cell wide" onClick={() => onOpenDepositModal('deposits')} title="View all bank deposits">
+            <span className="kpi-label">Bank deposited</span>
+            <span className="kpi-value">{formatINR(totalDepositAmount)}</span>
+            <span className="kpi-subtext">Deposits dated {shortMonth}</span>
+          </button>
+          <div className="kpi-cell">
+            <span className="kpi-label">Online payments</span>
+            <span className="kpi-value">{formatINR(monthAggregates.onlinePayments)}</span>
+            <span className="kpi-subtext">UPI, prepaid and QR</span>
           </div>
-          <div className="kpi-value" style={{ color: monthAggregates.cashInVault > 0 ? '#b45309' : '#059669' }}>
-            {formatINR(monthAggregates.cashInVault)}
+          <div className="kpi-cell">
+            <span className="kpi-label">Deliveries</span>
+            <span className="kpi-value">{monthAggregates.totalDeliveries.toLocaleString('en-IN')}</span>
+            <span className="kpi-subtext">Parcels delivered</span>
           </div>
-          <div className="kpi-subtext">
-            {monthAggregates.broughtForward !== 0 ? `Previous months (${formatINR(monthAggregates.broughtForward)}) + Collections (${formatINR(monthAggregates.totalSettled)}) − Deposited (${formatINR(monthAggregates.totalDepositAmount)})` : monthAggregates.cashInVault > 0 ? `Total Collections (${formatINR(monthAggregates.totalSettled)}) − Deposited (${formatINR(monthAggregates.totalDepositAmount)})` : monthAggregates.cashInVault < 0 ? 'Deposited more than collected' : 'Fully deposited to bank'}
-          </div>
-        </div>
-
-        <div className={`kpi-card ${monthAggregates.netVariance < 0 ? 'variance' : 'balanced'}`}>
-          <div className="kpi-label">
-            <span>Net Cash Variance</span>
-            <AlertTriangle size={14} color={monthAggregates.netVariance < 0 ? '#ef4444' : '#10b981'} />
-          </div>
-          <div className={`kpi-value ${monthAggregates.netVariance < 0 ? 'negative' : 'positive'}`}>
-            {formatINR(monthAggregates.netVariance)}
-          </div>
-          <div className="kpi-subtext">
-            {monthAggregates.netVariance === 0 ? 'Fully Reconciled' : monthAggregates.netVariance < 0 ? 'Net Shortage' : 'Net Surplus'}
+          <div className="kpi-cell">
+            <span className="kpi-label">Net variance</span>
+            <span className={`kpi-value ${netVariance < 0 ? 'negative' : netVariance > 0 ? 'surplus' : ''}`}>{formatINR(netVariance)}</span>
+            <span className="kpi-subtext">{netVariance === 0 ? 'Fully reconciled' : netVariance < 0 ? 'Net shortage' : 'Net surplus'}</span>
           </div>
         </div>
       </div>
 
-      {/* Quick Actions Header Bar */}
-      <div style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: '12px',
-        marginBottom: '16px'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.25rem', fontWeight: 700, color: '#0f172a' }}>
-            Daily Hub Operations & Reconciliation
-          </h2>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+      <div className="section-bar">
+        <h2>Daily reconciliation</h2>
+        <div className="section-actions">
           <button
             type="button"
             className="btn btn-secondary"
-            style={{
-              background: '#ecfdf5',
-              borderColor: '#a7f3d0',
-              color: '#065f46',
-              fontWeight: 700,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px'
-            }}
             onClick={() => exportAllDatesExcel(dailyEntries, remittanceEntries)}
-            title="Download full multi-sheet Excel workbook for all dates"
+            title="Download an Excel workbook with all dates"
           >
-            <Download size={16} color="#059669" />
-            <span>Export All (Excel)</span>
+            <Download size={16} strokeWidth={1.5} />
+            <span>Export to Excel</span>
           </button>
-
-          <button
-            className="btn btn-secondary"
-            style={{ background: '#f0fdfa', borderColor: '#99f6e4', color: '#0f766e' }}
-            onClick={() => onOpenDepositModal(currentDate || new Date().toISOString().split('T')[0])}
-          >
-            <Building2 size={16} color="#0d9488" />
-            <span>+ Record Bank Deposit</span>
+          <button type="button" className="btn btn-secondary" onClick={() => onOpenDepositModal(defaultDate())}>
+            <Building2 size={16} strokeWidth={1.5} />
+            <span>Record deposit</span>
           </button>
-
-          <button
-            className="btn btn-primary"
-            onClick={() => onOpenWizard(currentDate || new Date().toISOString().split('T')[0])}
-          >
-            <Plus size={16} />
-            <span>+ Add Rider Shift Entry</span>
+          <button type="button" className="btn btn-primary add-entry-desktop" onClick={() => onOpenWizard(defaultDate())}>
+            <Plus size={16} strokeWidth={1.5} />
+            <span>Add rider entry</span>
           </button>
         </div>
       </div>
 
-      {/* Main Calendar Panel */}
       <div className="calendar-panel">
         <div className="calendar-header">
           <div className="month-navigator">
-            <button className="nav-btn" onClick={handlePrevMonth} title="Previous Month">
-              <ChevronLeft size={18} />
+            <h3 className="month-title">{monthName}</h3>
+            <button type="button" className="nav-btn" onClick={handlePrevMonth} title="Previous month" aria-label="Previous month">
+              <ChevronLeft size={18} strokeWidth={1.5} />
             </button>
-            <h2 className="month-title">{monthName}</h2>
-            <button className="nav-btn" onClick={handleNextMonth} title="Next Month">
-              <ChevronRight size={18} />
+            <button type="button" className="nav-btn" onClick={handleNextMonth} title="Next month" aria-label="Next month">
+              <ChevronRight size={18} strokeWidth={1.5} />
             </button>
-            <button className="btn-today" onClick={handleToday}>
-              Today
-            </button>
+            <button type="button" className="btn-today" onClick={handleToday}>Today</button>
           </div>
 
           <div className="legend-bar">
-            <div className="legend-item">
-              <span className="legend-dot balanced"></span>
-              <span>Balanced (₹0)</span>
-            </div>
-            <div className="legend-item">
-              <span className="legend-dot shortage"></span>
-              <span>Shortage (-₹)</span>
-            </div>
-            <div className="legend-item">
-              <span className="legend-dot surplus"></span>
-              <span>Surplus (+₹)</span>
-            </div>
-            <div className="legend-item">
-              <span className="legend-dot empty"></span>
-              <span>No Data</span>
-            </div>
+            <span className="legend-item"><span className="status-dot balanced"></span>Balanced</span>
+            <span className="legend-item"><span className="status-dot shortage"></span>Short</span>
+            <span className="legend-item"><span className="status-dot surplus"></span>Over</span>
+            <span className="legend-item"><Building2 size={14} strokeWidth={1.5} />Bank deposit</span>
           </div>
         </div>
 
         <div className="calendar-weekdays">
-          <span>Sun</span>
-          <span>Mon</span>
-          <span>Tue</span>
-          <span>Wed</span>
-          <span>Thu</span>
-          <span>Fri</span>
-          <span>Sat</span>
+          {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => <span key={d}>{d}</span>)}
         </div>
 
         <div className="calendar-grid">
@@ -423,236 +336,96 @@ export default function CalendarView({
             }
 
             return (
-              <div
+              <button
+                type="button"
                 key={cell.dateStr}
                 className={`date-cell status-${cell.status} ${cell.isToday ? 'is-today' : ''}`}
                 onClick={() => onSelectDate(cell.dateStr)}
+                aria-label={`${formatDate(cell.dateStr, 'long')}${cell.isToday ? ', today' : ''}: ${cell.hasEntries ? `${formatINR(cell.daySettled)} collected, ${STATUS_LABELS[cell.status]} ${formatINR(cell.dayVariance)}` : 'no rider entries'}${cell.hasDeposits ? `, ${formatINR(cell.dayDeposited)} deposited` : ''}`}
               >
-                <div className="date-cell-header">
+                <span className="date-cell-header">
                   <span className="date-num">{cell.dayNum}</span>
                   {cell.hasEntries && (
-                    <span className="agent-count-badge" title={`${cell.agentCount} Rider Entries`}>
-                      {cell.agentCount} {cell.agentCount === 1 ? 'Rider' : 'Riders'}
-                    </span>
+                    <span className="agent-count">{cell.agentCount} {cell.agentCount === 1 ? 'rider' : 'riders'}</span>
                   )}
-                </div>
+                </span>
 
-                <div className="date-cell-body">
-                  {cell.hasEntries ? (
-                    <>
-                      <div className="date-settled-val" title={`Total Settled: ${formatINR(cell.daySettled)}`}>
-                        {formatINR(cell.daySettled)}
-                      </div>
-                      <div className={`date-status-pill ${cell.status}`}>
-                        {cell.status === 'balanced' && 'Balanced'}
-                        {cell.status === 'shortage' && `Short ${formatINR(cell.dayVariance)}`}
-                        {cell.status === 'surplus' && `+${formatINR(cell.dayVariance)}`}
-                      </div>
-                      {cell.hasDeposits && (
-                        <div style={{ fontSize: '0.62rem', color: '#0d9488', fontWeight: 700, marginTop: '2px' }}>
-                          🏦 {formatINR(cell.dayDeposited)}
-                        </div>
-                      )}
-                    </>
-                  ) : cell.hasDeposits ? (
-                    <div style={{ fontSize: '0.68rem', color: '#0d9488', fontWeight: 700, marginTop: '6px' }}>
-                      🏦 Deposit {formatINR(cell.dayDeposited)}
-                    </div>
-                  ) : (
-                    <div style={{ fontSize: '0.68rem', color: '#94a3b8', fontStyle: 'italic', marginTop: '6px' }}>
-                      No entries
-                    </div>
-                  )}
-                </div>
-              </div>
+                {(cell.hasEntries || cell.hasDeposits) && (
+                  <span className="date-cell-body">
+                    {cell.hasEntries && (
+                      <>
+                        <span className="date-settled-val">
+                          <span className="full">{formatINR(cell.daySettled)}</span>
+                          <span className="compact">{formatINRCompact(cell.daySettled)}</span>
+                        </span>
+                        <span className={`date-status ${cell.status}`}>
+                          <span className={`status-dot ${cell.status}`}></span>
+                          <span className="full">{STATUS_LABELS[cell.status]}</span>
+                          {cell.dayVariance !== 0 && <span>{formatINR(Math.abs(cell.dayVariance))}</span>}
+                        </span>
+                      </>
+                    )}
+                    {cell.hasDeposits && (
+                      <span className="date-deposit">
+                        <Building2 size={12} strokeWidth={1.5} />
+                        <span className="full">{formatINR(cell.dayDeposited)}</span>
+                        <span className="compact">{formatINRCompact(cell.dayDeposited)}</span>
+                      </span>
+                    )}
+                  </span>
+                )}
+              </button>
             );
           })}
         </div>
       </div>
 
-      {/* Unified Activity & Deposit Ledger Feed (Collapsible Accordion / Dropdown) */}
-      <div style={{
-        background: '#ffffff',
-        borderRadius: '16px',
-        border: '1.5px solid #e2e8f0',
-        overflow: 'hidden',
-        marginTop: '20px',
-        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.02)'
-      }}>
-        {/* Accordion Header / Dropdown Toggle Button */}
+      <section className="panel">
         <button
           type="button"
+          className={`feed-toggle ${isFeedOpen ? 'open' : ''}`}
           onClick={() => setIsFeedOpen(!isFeedOpen)}
-          style={{
-            width: '100%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '16px 20px',
-            background: isFeedOpen ? '#f8fafc' : '#ffffff',
-            border: 'none',
-            borderBottom: isFeedOpen ? '1px solid #e2e8f0' : 'none',
-            cursor: 'pointer',
-            textAlign: 'left',
-            transition: 'all 0.2s ease'
-          }}
+          aria-expanded={isFeedOpen}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div style={{
-              width: 38,
-              height: 38,
-              borderRadius: '10px',
-              background: '#eef2ff',
-              color: '#4f46e5',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}>
-              <CalendarIcon size={20} />
-            </div>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h3 style={{ fontSize: '0.98rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
-                  Recent Collections & Bank Deposit Activity Feed
-                </h3>
-                <span style={{
-                  fontSize: '0.7rem',
-                  fontWeight: 700,
-                  background: '#e2e8f0',
-                  color: '#475569',
-                  padding: '2px 8px',
-                  borderRadius: '12px'
-                }}>
-                  {combinedActivityFeed.length} {combinedActivityFeed.length === 1 ? 'Activity' : 'Activities'}
-                </span>
-              </div>
-              <p style={{ fontSize: '0.75rem', color: '#64748b', margin: '2px 0 0 0' }}>
-                Live audit trail of rider cash handovers and bank branch deposits • Click to {isFeedOpen ? 'collapse' : 'view details'}
-              </p>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <div style={{ textAlign: 'right', display: 'none', smDisplay: 'block' }}>
-              <div style={{ fontSize: '0.7rem', color: '#64748b' }}>Vault Balance</div>
-              <div style={{ fontWeight: 800, color: monthAggregates.cashInVault > 0 ? '#b45309' : '#059669', fontSize: '0.95rem' }}>
-                {formatINR(monthAggregates.cashInVault)}
-              </div>
-            </div>
-
-            <div style={{
-              width: 32,
-              height: 32,
-              borderRadius: '8px',
-              background: isFeedOpen ? '#e2e8f0' : '#f1f5f9',
-              color: '#334155',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              transition: 'transform 0.2s ease'
-            }}>
-              {isFeedOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-            </div>
-          </div>
+          <span>
+            <span className="panel-title">Recent activity <span className="count">{combinedActivityFeed.length}</span></span>
+            <span className="panel-sub">Latest rider collections and bank deposits</span>
+          </span>
+          <ChevronDown className="chevron" size={18} strokeWidth={1.5} />
         </button>
 
-        {/* Accordion Content */}
         {isFeedOpen && (
-          <div style={{ padding: '16px 20px', background: '#ffffff' }}>
-            {combinedActivityFeed.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '24px', color: '#94a3b8', fontSize: '0.85rem' }}>
-                No shift collections or deposit activity recorded yet.
-              </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {combinedActivityFeed.map(item => {
-                  const isDeposit = item.type === 'deposit';
-
-                  return (
-                    <div
-                      key={`${item.type}-${item.id}`}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        padding: '12px 14px',
-                        borderRadius: '10px',
-                        background: isDeposit ? '#f0fdfa' : '#f8fafc',
-                        border: `1px solid ${isDeposit ? '#99f6e4' : '#e2e8f0'}`,
-                        transition: 'all 0.15s'
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <div style={{
-                          width: 36,
-                          height: 36,
-                          borderRadius: '8px',
-                          background: isDeposit ? '#ccfbf1' : '#eef2ff',
-                          color: isDeposit ? '#0d9488' : '#4f46e5',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center'
-                        }}>
-                          {isDeposit ? <Building2 size={18} /> : <User size={18} />}
-                        </div>
-
-                        <div>
-                          <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#0f172a' }}>
-                            {item.title}
-                          </div>
-                          <div style={{ fontSize: '0.74rem', color: '#64748b' }}>
-                            {formatDate(item.date, 'short')} • {item.subtitle}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div style={{ textAlign: 'right' }}>
-                        <div style={{
-                          fontFamily: 'var(--font-heading)',
-                          fontWeight: 800,
-                          fontSize: '1rem',
-                          color: isDeposit ? '#0d9488' : '#312e81',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'flex-end',
-                          gap: '4px'
-                        }}>
-                          {isDeposit ? (
-                            <>
-                              <ArrowDownRight size={15} color="#0d9488" />
-                              <span>- {formatINR(item.amount)}</span>
-                            </>
-                          ) : (
-                            <>
-                              <ArrowUpRight size={15} color="#4f46e5" />
-                              <span>+ {formatINR(item.amount)}</span>
-                            </>
-                          )}
-                        </div>
-
-                        <div style={{ fontSize: '0.72rem', color: '#64748b' }}>
-                          {isDeposit ? 'Bank Deposit Handover' : `Total Settled: ${formatINR(item.raw?.total_settled || item.amount)}`}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          combinedActivityFeed.length === 0 ? (
+            <p className="feed-empty">No collections or deposits recorded yet</p>
+          ) : (
+            <ul className="feed-list">
+              {combinedActivityFeed.map(item => {
+                const isDeposit = item.type === 'deposit';
+                return (
+                  <li key={`${item.type}-${item.id}`} className="feed-row">
+                    {isDeposit ? <Building2 size={18} strokeWidth={1.5} /> : <User size={18} strokeWidth={1.5} />}
+                    <span className="feed-main">
+                      <span>{isDeposit ? 'Bank deposit' : item.title}</span>
+                      <span className="panel-sub">{formatDate(item.date, 'short')}{isDeposit ? '' : `, ${item.subtitle}`}</span>
+                    </span>
+                    <span className="feed-amount">
+                      <span>{isDeposit ? '−' : '+'} {formatINR(item.amount)}</span>
+                      <span className="panel-sub">{isDeposit ? 'To bank' : `Cash, ${formatINR(item.raw?.total_settled || item.amount)} settled`}</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )
         )}
-      </div>
+      </section>
 
-      {/* Manager Cash & Denomination Tally Pad (Always accessible right below dropdown) */}
       <DenominationCalculator />
 
-      {/* Floating Action Button */}
-      <button
-        className="fab-add"
-        onClick={() => onOpenWizard(currentDate || new Date().toISOString().split('T')[0])}
-      >
-        <Plus size={18} />
-        <span>+ Add Rider Entry</span>
+      {/* Phones only: the toolbar button scrolls out of reach there */}
+      <button type="button" className="fab-add" onClick={() => onOpenWizard(defaultDate())}>
+        <Plus size={18} strokeWidth={1.5} />
+        <span>Add rider entry</span>
       </button>
     </div>
   );

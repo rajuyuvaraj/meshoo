@@ -8,7 +8,6 @@ import {
   Banknote, 
   AlertCircle,
   Hash,
-  Sparkles,
   Smartphone,
   Wallet,
   CheckCircle2,
@@ -124,17 +123,16 @@ export default function EntryWizardModal({
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-card" onClick={e => e.stopPropagation()} style={{ maxWidth: '680px' }}>
         {/* Modal Header */}
-        <div className="modal-header" style={{ background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)', color: '#ffffff' }}>
+        <div className="modal-header" style={{ background: 'var(--surface)' }}>
           <div>
-            <h3 className="modal-title" style={{ color: '#ffffff', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Sparkles size={18} color="#818cf8" />
-              <span>{isEditing ? `Edit Shift Entry — ${entryToEdit.agent_name}` : 'New Rider Shift Reconciliation'}</span>
+            <h3 className="modal-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span>{isEditing ? `Edit entry for ${entryToEdit.agent_name}` : 'New rider entry'}</span>
             </h3>
-            <p style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+            <p style={{ fontSize: '0.78rem', color: 'var(--text-3)' }}>
               Enter rider shift details, COD app expectation, online payments, and cash collected by FE.
             </p>
           </div>
-          <button className="btn-icon" onClick={onClose} style={{ color: '#94a3b8' }}>
+          <button className="btn-icon" onClick={onClose} style={{ color: 'var(--text-3)' }}>
             <X size={18} />
           </button>
         </div>
@@ -145,10 +143,10 @@ export default function EntryWizardModal({
             {/* Validation Error Banner */}
             {validationError && (
               <div style={{
-                background: '#fef2f2',
-                border: '1px solid #fecaca',
-                color: '#991b1b',
-                padding: '10px 14px',
+                background: 'var(--neg-bg)',
+                border: '1px solid var(--neg-line)',
+                color: 'var(--neg)',
+                padding: '12px 16px',
                 borderRadius: '8px',
                 fontSize: '0.85rem',
                 marginBottom: '16px',
@@ -162,10 +160,10 @@ export default function EntryWizardModal({
             )}
 
             {/* 1. AGENT & SHIFT DETAILS */}
-            <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '12px', border: '1px solid #e2e8f0', marginBottom: '18px' }}>
-              <h4 style={{ fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', color: '#475569', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <User size={15} color="#4f46e5" />
-                <span>1. Agent & Shift Details</span>
+            <div style={{ background: 'var(--surface-2)', padding: '16px', borderRadius: '12px', border: '1px solid var(--line)', marginBottom: '20px' }}>
+              <h4 style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-2)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <User size={15} color="var(--text)" />
+                <span>Rider and shift</span>
               </h4>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '12px' }}>
@@ -227,10 +225,10 @@ export default function EntryWizardModal({
             </div>
 
             {/* 2. DELIVERY VOLUME (Total Delivered Parcels only) */}
-            <div style={{ background: '#f0f9ff', padding: '16px', borderRadius: '12px', border: '1px solid #bae6fd', marginBottom: '18px' }}>
-              <h4 style={{ fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', color: '#0369a1', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Package size={15} color="#0284c7" />
-                <span>2. Delivery Volume</span>
+            <div style={{ background: 'var(--surface-2)', padding: '16px', borderRadius: '12px', border: '1px solid var(--line)', marginBottom: '20px' }}>
+              <h4 style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Package size={15} color="var(--text)" />
+                <span>Deliveries</span>
               </h4>
 
               <div className="form-group" style={{ margin: 0, maxWidth: '280px' }}>
@@ -247,17 +245,17 @@ export default function EntryWizardModal({
             </div>
 
             {/* 3. SHIFT COLLECTIONS & CASH HANDOVER (COD Cash App -> Online -> Cash Collected by FE) */}
-            <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '12px', border: '1px solid #e2e8f0', marginBottom: '18px' }}>
-              <h4 style={{ fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', color: '#0f766e', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <CreditCard size={15} color="#0d9488" />
-                <span>3. Shift Collections & Cash Handover</span>
+            <div style={{ background: 'var(--surface-2)', padding: '16px', borderRadius: '12px', border: '1px solid var(--line)', marginBottom: '20px' }}>
+              <h4 style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <CreditCard size={15} color="var(--text)" />
+                <span>Collections</span>
               </h4>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
-                {/* 1. COD Cash (App) */}
+                {/* COD cash (app) */}
                 <div className="form-group" style={{ margin: 0 }}>
-                  <label className="form-label" style={{ fontWeight: 700, color: '#1e293b' }}>
-                    1. COD Cash (App) <span className="required">*</span>
+                  <label className="form-label" style={{ fontWeight: 500, color: 'var(--text)' }}>
+                    COD cash (app) <span className="required">*</span>
                   </label>
                   <div className="input-prefix-wrapper">
                     <span className="input-prefix">₹</span>
@@ -270,18 +268,18 @@ export default function EntryWizardModal({
                       onChange={e => handleNumberChange('reported_cod_cash', e.target.value)}
                     />
                   </div>
-                  <small style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '4px', display: 'block' }}>
+                  <small style={{ fontSize: '0.75rem', color: 'var(--text-3)', marginTop: '4px', display: 'block' }}>
                     Expected amount from delivery app
                   </small>
                 </div>
 
-                {/* 2. Online UPI Received */}
+                {/* Online UPI received */}
                 <div className="form-group" style={{ margin: 0 }}>
-                  <label className="form-label" style={{ fontWeight: 700, color: '#059669' }}>
-                    2. Online UPI Received
+                  <label className="form-label" style={{ fontWeight: 500, color: 'var(--pos)' }}>
+                    Online UPI received
                   </label>
                   <div className="input-prefix-wrapper">
-                    <span className="input-prefix" style={{ color: '#059669' }}>₹</span>
+                    <span className="input-prefix" style={{ color: 'var(--pos)' }}>₹</span>
                     <input
                       type="number"
                       min="0"
@@ -291,29 +289,29 @@ export default function EntryWizardModal({
                       onChange={e => handleNumberChange('online_received', e.target.value)}
                     />
                   </div>
-                  <small style={{ fontSize: '0.72rem', color: '#059669', marginTop: '4px', display: 'block' }}>
+                  <small style={{ fontSize: '0.75rem', color: 'var(--pos)', marginTop: '4px', display: 'block' }}>
                     UPI / Prepaid QR payments
                   </small>
                 </div>
 
-                {/* 3. Cash Collected by FE */}
+                {/* Cash collected by FE */}
                 <div className="form-group" style={{ margin: 0 }}>
-                  <label className="form-label" style={{ color: '#4338ca', fontWeight: 700 }}>
-                    3. Cash Collected by FE <span className="required">*</span>
+                  <label className="form-label" style={{ color: 'var(--text)', fontWeight: 500 }}>
+                    Cash collected by FE <span className="required">*</span>
                   </label>
                   <div className="input-prefix-wrapper">
-                    <span className="input-prefix" style={{ color: '#4338ca', fontWeight: 700 }}>₹</span>
+                    <span className="input-prefix" style={{ color: 'var(--text)', fontWeight: 500 }}>₹</span>
                     <input
                       type="number"
                       min="0"
                       className="form-input"
-                      style={{ borderColor: '#a5b4fc', backgroundColor: '#f5f3ff', fontWeight: 700, color: '#312e81' }}
+                      style={{ borderColor: 'var(--line-strong)', backgroundColor: 'var(--surface-2)', fontWeight: 500, color: 'var(--text)' }}
                       placeholder="0"
                       value={formData.cash_collected_fe}
                       onChange={e => handleNumberChange('cash_collected_fe', e.target.value)}
                     />
                   </div>
-                  <small style={{ fontSize: '0.72rem', color: '#4338ca', marginTop: '4px', display: 'block', fontWeight: 600 }}>
+                  <small style={{ fontSize: '0.75rem', color: 'var(--text)', marginTop: '4px', display: 'block', fontWeight: 500 }}>
                     Physical cash handed over by rider
                   </small>
                 </div>
@@ -321,49 +319,49 @@ export default function EntryWizardModal({
             </div>
 
             {/* 4. SETTLEMENT & RECONCILIATION SUMMARY */}
-            <div style={{ background: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0', padding: '16px' }}>
-              <h4 style={{ fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', color: '#475569', marginBottom: '12px' }}>
-                4. Settlement & Reconciliation Summary
+            <div style={{ background: 'var(--surface)', borderRadius: '12px', border: '1px solid var(--line)', padding: '16px' }}>
+              <h4 style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-2)', marginBottom: '12px' }}>
+                Settlement
               </h4>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px' }}>
-                <div style={{ background: '#f8fafc', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                  <div style={{ fontSize: '0.72rem', color: '#64748b' }}>COD App Target</div>
-                  <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#1e293b' }}>{formatINR(reportedCodCash)}</div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '12px' }}>
+                <div style={{ background: 'var(--surface-2)', padding: '12px 12px', borderRadius: '8px', border: '1px solid var(--line)' }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-3)' }}>COD App Target</div>
+                  <div style={{ fontSize: '1.05rem', fontWeight: 500, color: 'var(--text)' }}>{formatINR(reportedCodCash)}</div>
                 </div>
 
-                <div style={{ background: '#f8fafc', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                  <div style={{ fontSize: '0.72rem', color: '#059669' }}>Online UPI</div>
-                  <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#059669' }}>{formatINR(onlineReceived)}</div>
+                <div style={{ background: 'var(--surface-2)', padding: '12px 12px', borderRadius: '8px', border: '1px solid var(--line)' }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--pos)' }}>Online UPI</div>
+                  <div style={{ fontSize: '1.05rem', fontWeight: 500, color: 'var(--pos)' }}>{formatINR(onlineReceived)}</div>
                 </div>
 
-                <div style={{ background: '#f5f3ff', padding: '10px 12px', borderRadius: '8px', border: '1px solid #ddd6fe' }}>
-                  <div style={{ fontSize: '0.72rem', color: '#6d28d9' }}>Cash by FE</div>
-                  <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#4f46e5' }}>{formatINR(cashCollectedByFE)}</div>
+                <div style={{ background: 'var(--surface-2)', padding: '12px 12px', borderRadius: '8px', border: '1px solid var(--line)' }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text)' }}>Cash by FE</div>
+                  <div style={{ fontSize: '1.05rem', fontWeight: 500, color: 'var(--text)' }}>{formatINR(cashCollectedByFE)}</div>
                 </div>
 
-                <div style={{ background: '#eef2ff', padding: '10px 12px', borderRadius: '8px', border: '1px solid #c7d2fe' }}>
-                  <div style={{ fontSize: '0.72rem', color: '#4338ca', fontWeight: 700 }}>Total In-Hand (Settled)</div>
-                  <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#4338ca' }}>{formatINR(totalSettled)}</div>
+                <div style={{ background: 'var(--surface-2)', padding: '12px 12px', borderRadius: '8px', border: '1px solid var(--line)' }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text)', fontWeight: 500 }}>Total In-Hand (Settled)</div>
+                  <div style={{ fontSize: '1.05rem', fontWeight: 500, color: 'var(--text)' }}>{formatINR(totalSettled)}</div>
                 </div>
 
                 <div style={{ 
-                  background: cashVariance < 0 ? '#fef2f2' : cashVariance > 0 ? '#fffbeb' : '#ecfdf5',
-                  padding: '10px 12px', 
+                  background: cashVariance < 0 ? 'var(--neg-bg)' : cashVariance > 0 ? 'var(--warn-bg)' : 'var(--pos-bg)',
+                  padding: '12px 12px', 
                   borderRadius: '8px', 
-                  border: `1px solid ${cashVariance < 0 ? '#fecaca' : cashVariance > 0 ? '#fde68a' : '#a7f3d0'}`
+                  border: `1px solid ${cashVariance < 0 ? 'var(--neg-line)' : cashVariance > 0 ? 'var(--warn-line)' : 'var(--pos-line)'}`
                 }}>
                   <div style={{ 
-                    fontSize: '0.72rem', 
-                    color: cashVariance < 0 ? '#991b1b' : cashVariance > 0 ? '#92400e' : '#065f46',
-                    fontWeight: 600
+                    fontSize: '0.75rem', 
+                    color: cashVariance < 0 ? 'var(--neg)' : cashVariance > 0 ? 'var(--warn)' : 'var(--pos)',
+                    fontWeight: 500
                   }}>
                     Variance ({auditStatus})
                   </div>
                   <div style={{ 
                     fontSize: '1.05rem', 
-                    fontWeight: 700, 
-                    color: cashVariance < 0 ? '#ef4444' : cashVariance > 0 ? '#d97706' : '#10b981'
+                    fontWeight: 500, 
+                    color: cashVariance < 0 ? 'var(--neg)' : cashVariance > 0 ? 'var(--warn)' : 'var(--pos)'
                   }}>
                     {formatINR(cashVariance)}
                   </div>
@@ -373,9 +371,9 @@ export default function EntryWizardModal({
 
             {/* 5. RIDER SALARY PAYOUT */}
             <div style={{
-              background: '#f8fafc',
+              background: 'var(--surface-2)',
               borderRadius: '12px',
-              border: '1px solid #e2e8f0',
+              border: '1px solid var(--line)',
               padding: '16px',
               marginTop: '16px',
             }}>
@@ -387,25 +385,25 @@ export default function EntryWizardModal({
                 gap: '12px',
                 marginBottom: '12px'
               }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                   <div style={{
                     width: 38,
                     height: 38,
                     borderRadius: '8px',
-                    background: formData.salary_paid ? '#ecfdf5' : '#fffbeb',
-                    color: formData.salary_paid ? '#059669' : '#d97706',
+                    background: formData.salary_paid ? 'var(--pos-bg)' : 'var(--warn-bg)',
+                    color: formData.salary_paid ? 'var(--pos)' : 'var(--warn)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    border: `1px solid ${formData.salary_paid ? '#a7f3d0' : '#fde68a'}`
+                    border: `1px solid ${formData.salary_paid ? 'var(--pos-line)' : 'var(--warn-line)'}`
                   }}>
                     <Wallet size={18} />
                   </div>
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#1e293b' }}>
-                      5. Rider Shift Salary Payout
+                    <div style={{ fontWeight: 500, fontSize: '0.9rem', color: 'var(--text)' }}>
+                      Rider salary
                     </div>
-                    <div style={{ fontSize: '0.74rem', color: '#64748b' }}>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-3)' }}>
                       Rate: <strong>₹18</strong> / parcel • <strong>1%</strong> TDS deduction
                     </div>
                   </div>
@@ -416,54 +414,52 @@ export default function EntryWizardModal({
                     type="button"
                     onClick={() => setFormData(prev => ({ ...prev, salary_paid: false }))}
                     style={{
-                      padding: '8px 14px',
+                      padding: '8px 16px',
                       borderRadius: '8px',
-                      border: !formData.salary_paid ? '2px solid #f59e0b' : '1px solid #cbd5e1',
-                      background: !formData.salary_paid ? '#fef3c7' : '#ffffff',
-                      color: !formData.salary_paid ? '#92400e' : '#64748b',
-                      fontWeight: 700,
+                      border: !formData.salary_paid ? '2px solid var(--warn-line)' : '1px solid var(--line-strong)',
+                      background: !formData.salary_paid ? 'var(--warn-bg)' : 'var(--surface)',
+                      color: !formData.salary_paid ? 'var(--warn)' : 'var(--text-3)',
+                      fontWeight: 500,
                       fontSize: '0.82rem',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '6px',
-                      transition: 'all 0.15s ease'
+                      gap: '8px',
                     }}
                   >
                     <Clock size={15} />
-                    <span>Unpaid / Pending</span>
+                    <span>Unpaid</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setFormData(prev => ({ ...prev, salary_paid: true }))}
                     style={{
-                      padding: '8px 14px',
+                      padding: '8px 16px',
                       borderRadius: '8px',
-                      border: formData.salary_paid ? '2px solid #10b981' : '1px solid #cbd5e1',
-                      background: formData.salary_paid ? '#d1fae5' : '#ffffff',
-                      color: formData.salary_paid ? '#065f46' : '#64748b',
-                      fontWeight: 700,
+                      border: formData.salary_paid ? '2px solid var(--accent)' : '1px solid var(--line-strong)',
+                      background: formData.salary_paid ? 'var(--pos-bg)' : 'var(--surface)',
+                      color: formData.salary_paid ? 'var(--pos)' : 'var(--text-3)',
+                      fontWeight: 500,
                       fontSize: '0.82rem',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '6px',
-                      transition: 'all 0.15s ease'
+                      gap: '8px',
                     }}
                   >
                     <CheckCircle2 size={15} />
-                    <span>✓ Salary Paid</span>
+                    <span>Salary paid</span>
                   </button>
                 </div>
               </div>
 
               {/* Dynamic Calculation Formula Display */}
               <div style={{
-                background: '#ffffff',
-                border: '1px solid #e2e8f0',
+                background: 'var(--surface)',
+                border: '1px solid var(--line)',
                 borderRadius: '8px',
-                padding: '12px 14px',
+                padding: '12px 16px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -471,19 +467,19 @@ export default function EntryWizardModal({
                 gap: '12px'
               }}>
                 <div>
-                  <div style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600, textTransform: 'uppercase' }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-3)', fontWeight: 500, }}>
                     Payout Breakdown ({salaryCalc.count} Parcels @ ₹18)
                   </div>
-                  <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#1e293b', marginTop: '3px', fontFamily: 'var(--font-mono)' }}>
+                  <div style={{ fontSize: '0.9rem', fontWeight: 500, color: 'var(--text)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
                     {salaryCalc.count} × ₹18 = {salaryCalc.grossFormatted} − 1% TDS ({salaryCalc.tdsFormatted})
                   </div>
                 </div>
 
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: '0.72rem', color: '#059669', fontWeight: 700, textTransform: 'uppercase' }}>
-                    Total Net Payable
+                  <div style={{ fontSize: '0.75rem', color: 'var(--pos)', fontWeight: 500, }}>
+                    Net payable
                   </div>
-                  <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#047857', fontFamily: 'var(--font-heading)' }}>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 500, color: 'var(--pos)', fontFamily: 'var(--font-heading)' }}>
                     {salaryCalc.netFormatted}
                   </div>
                 </div>
@@ -508,7 +504,7 @@ export default function EntryWizardModal({
               disabled={saving}
             >
               <Save size={18} />
-              <span>{saving ? 'Saving...' : (isEditing ? 'Save Changes & Update' : 'Save & Reconcile Shift Entry')}</span>
+              <span>{saving ? 'Saving...' : (isEditing ? 'Save changes' : 'Save entry')}</span>
             </button>
           </div>
         </form>

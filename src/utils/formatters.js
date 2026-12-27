@@ -34,6 +34,16 @@ export function formatINR(amount, options = {}) {
 }
 
 /**
+ * Short rupee figure for tight spaces, e.g. ₹1.16L or ₹70.6k
+ */
+export function formatINRCompact(amount) {
+  const num = Number(amount) || 0;
+  if (Math.abs(num) >= 99950) return `₹${(num / 100000).toFixed(2)}L`;
+  if (Math.abs(num) >= 1000) return `₹${(num / 1000).toFixed(1)}k`;
+  return formatINR(num);
+}
+
+/**
  * Format date to readable string (e.g. "15 Sep 2026", "Tuesday, 15 September")
  */
 export function formatDate(dateStr, format = 'medium') {

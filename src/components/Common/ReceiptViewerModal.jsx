@@ -94,7 +94,7 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose} style={{ zIndex: 70, backgroundColor: 'rgba(15, 23, 42, 0.75)' }}>
+    <div className="modal-overlay" onClick={onClose} style={{ zIndex: 70, backgroundColor: 'rgba(0, 0, 0, 0.7)' }}>
       <div 
         className="modal-card wide" 
         onClick={e => e.stopPropagation()} 
@@ -103,19 +103,18 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
           maxHeight: '92vh',
           display: 'flex',
           flexDirection: 'column',
-          backgroundColor: '#ffffff',
+          backgroundColor: 'var(--surface)',
           borderRadius: '16px',
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.4)'
         }}
       >
         {/* Modal Header */}
         <div 
           className="modal-header" 
           style={{ 
-            background: 'linear-gradient(135deg, #042f2e 0%, #115e59 100%)', 
-            color: '#ffffff',
-            padding: '14px 20px',
-            borderBottom: '1px solid rgba(255,255,255,0.1)'
+            background: 'var(--surface)',
+            color: 'var(--text)',
+            padding: '16px 20px',
+            borderBottom: '1px solid var(--line)'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -123,19 +122,19 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
               width: 38,
               height: 38,
               borderRadius: '10px',
-              background: 'rgba(255, 255, 255, 0.15)',
+              background: 'var(--surface-2)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#5eead4'
+              color: 'var(--text-3)'
             }}>
               {isPdf ? <FileText size={22} /> : <ImageIcon size={22} />}
             </div>
             <div>
-              <h3 className="modal-title" style={{ color: '#ffffff', fontSize: '1.05rem', margin: 0, fontWeight: 700 }}>
+              <h3 className="modal-title" style={{ fontSize: '1.05rem', margin: 0, fontWeight: 500 }}>
                 Bank Deposit Slip & Transaction Proof
               </h3>
-              <p style={{ fontSize: '0.75rem', color: '#ccfbf1', margin: 0 }}>
+              <p style={{ fontSize: '0.75rem', color: 'var(--text-3)', margin: 0 }}>
                 {formatDate(deposit.entry_date, 'long')} • {formatINR(deposit.cash_deposited)} Deposited
               </p>
             </div>
@@ -147,16 +146,16 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
               className="btn btn-sm"
               onClick={handleOpenNewTab}
               style={{
-                background: 'rgba(255, 255, 255, 0.12)',
-                color: '#ffffff',
-                border: '1px solid rgba(255, 255, 255, 0.2)',
+                background: 'var(--surface)',
+                color: 'var(--text)',
+                border: '1px solid var(--line-strong)',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
-                padding: '6px 10px',
+                gap: '8px',
+                padding: '8px 12px',
                 borderRadius: '7px',
                 fontSize: '0.76rem',
-                fontWeight: 600
+                fontWeight: 500
               }}
               title="Open Full Image in New Tab"
             >
@@ -169,16 +168,16 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
               className="btn btn-sm"
               onClick={handleDownload}
               style={{
-                background: '#0d9488',
-                color: '#ffffff',
+                background: 'var(--accent)',
+                color: 'var(--on-accent)',
                 border: 'none',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
-                padding: '6px 12px',
+                gap: '8px',
+                padding: '8px 12px',
                 borderRadius: '7px',
                 fontSize: '0.76rem',
-                fontWeight: 700
+                fontWeight: 500
               }}
               title="Download Deposit Slip File"
             >
@@ -189,7 +188,7 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
             <button 
               className="btn-icon" 
               onClick={onClose} 
-              style={{ color: '#ccfbf1', marginLeft: '4px' }}
+              style={{ color: 'var(--text-3)', marginLeft: '4px' }}
               title="Close Preview"
             >
               <X size={18} />
@@ -204,28 +203,28 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: '8px 16px',
-            background: '#f8fafc',
-            borderBottom: '1px solid #e2e8f0',
+            background: 'var(--surface-2)',
+            borderBottom: '1px solid var(--line)',
             fontSize: '0.78rem'
           }}>
-            <div style={{ color: '#64748b', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <div style={{ color: 'var(--text-3)', fontWeight: 500, display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span style={{ maxWidth: '280px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                📎 {fileName}
+                {fileName}
               </span>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <button
                 type="button"
                 className="btn-icon"
                 onClick={handleZoomOut}
                 disabled={zoomLevel <= 0.5}
                 title="Zoom Out"
-                style={{ width: '28px', height: '28px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px' }}
+                style={{ width: '28px', height: '28px', background: 'var(--surface)', border: '1px solid var(--line-strong)', borderRadius: '6px' }}
               >
                 <ZoomOut size={14} />
               </button>
-              <span style={{ minWidth: '42px', textAlign: 'center', fontWeight: 700, color: '#334155' }}>
+              <span style={{ minWidth: '42px', textAlign: 'center', fontWeight: 500, color: 'var(--text-2)' }}>
                 {Math.round(zoomLevel * 100)}%
               </span>
               <button
@@ -234,7 +233,7 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
                 onClick={handleZoomIn}
                 disabled={zoomLevel >= 2.5}
                 title="Zoom In"
-                style={{ width: '28px', height: '28px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px' }}
+                style={{ width: '28px', height: '28px', background: 'var(--surface)', border: '1px solid var(--line-strong)', borderRadius: '6px' }}
               >
                 <ZoomIn size={14} />
               </button>
@@ -243,7 +242,7 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
                 className="btn-icon"
                 onClick={handleRotate}
                 title="Rotate 90°"
-                style={{ width: '28px', height: '28px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', marginLeft: '4px' }}
+                style={{ width: '28px', height: '28px', background: 'var(--surface)', border: '1px solid var(--line-strong)', borderRadius: '6px', marginLeft: '4px' }}
               >
                 <RotateCw size={14} />
               </button>
@@ -252,12 +251,12 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
                   type="button"
                   onClick={handleReset}
                   style={{
-                    background: '#e2e8f0',
-                    color: '#475569',
-                    padding: '3px 8px',
+                    background: 'var(--surface-3)',
+                    color: 'var(--text-2)',
+                    padding: '4px 8px',
                     borderRadius: '5px',
-                    fontSize: '0.72rem',
-                    fontWeight: 600,
+                    fontSize: '0.75rem',
+                    fontWeight: 500,
                     marginLeft: '4px'
                   }}
                 >
@@ -275,7 +274,7 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
             minHeight: '340px',
             maxHeight: '52vh', 
             overflow: 'auto', 
-            background: '#0f172a', 
+            background: 'var(--surface-3)', 
             display: 'flex', 
             alignItems: 'center', 
             justifyContent: 'center',
@@ -310,56 +309,55 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
                     maxHeight: '48vh',
                     objectFit: 'contain',
                     borderRadius: '8px',
-                    boxShadow: '0 8px 30px rgba(0,0,0,0.6)',
-                    background: '#ffffff'
+                    background: 'var(--surface)'
                   }}
                 />
               </div>
             )
           ) : (
-            <div style={{ textAlign: 'center', color: '#94a3b8', padding: '32px' }}>
+            <div style={{ textAlign: 'center', color: 'var(--text-3)', padding: '32px' }}>
               <ImageIcon size={48} style={{ margin: '0 auto 12px', opacity: 0.5 }} />
-              <p style={{ fontWeight: 600, color: '#e2e8f0' }}>No image data found for this deposit record.</p>
-              <p style={{ fontSize: '0.8rem', color: '#64748b' }}>The receipt file may not have been attached during deposit creation.</p>
+              <p style={{ fontWeight: 500, color: 'var(--text-3)' }}>No image data found for this deposit record.</p>
+              <p style={{ fontSize: '0.8rem', color: 'var(--text-3)' }}>The receipt file may not have been attached during deposit creation.</p>
             </div>
           )}
         </div>
 
         {/* Deposit Meta Details Banner */}
         <div style={{
-          padding: '14px 20px',
-          background: '#f8fafc',
-          borderTop: '1px solid #e2e8f0',
+          padding: '16px 20px',
+          background: 'var(--surface-2)',
+          borderTop: '1px solid var(--line)',
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
           gap: '12px',
           fontSize: '0.8rem'
         }}>
           <div>
-            <div style={{ color: '#64748b', fontSize: '0.7rem', fontWeight: 600 }}>DEPOSIT DATE</div>
-            <div style={{ fontWeight: 700, color: '#0f172a' }}>{formatDate(deposit.entry_date, 'medium')}</div>
+            <div style={{ color: 'var(--text-3)', fontSize: '0.75rem', fontWeight: 500 }}>Deposit date</div>
+            <div style={{ fontWeight: 500, color: 'var(--text)' }}>{formatDate(deposit.entry_date, 'medium')}</div>
           </div>
 
           <div>
-            <div style={{ color: '#64748b', fontSize: '0.7rem', fontWeight: 600 }}>CASH DEPOSITED</div>
-            <div style={{ fontWeight: 800, color: '#0d9488', fontSize: '1.05rem', fontFamily: 'var(--font-heading)' }}>
+            <div style={{ color: 'var(--text-3)', fontSize: '0.75rem', fontWeight: 500 }}>Cash deposited</div>
+            <div style={{ fontWeight: 500, color: 'var(--text)', fontSize: '1.05rem', fontFamily: 'var(--font-heading)' }}>
               {formatINR(deposit.cash_deposited)}
             </div>
           </div>
 
           <div>
-            <div style={{ color: '#64748b', fontSize: '0.7rem', fontWeight: 600 }}>BANK & LOCATION</div>
-            <div style={{ fontWeight: 600, color: '#334155' }}>
+            <div style={{ color: 'var(--text-3)', fontSize: '0.75rem', fontWeight: 500 }}>Bank and location</div>
+            <div style={{ fontWeight: 500, color: 'var(--text-2)' }}>
               {deposit.deposit_bank || HUB_CONFIG.DEFAULT_DEPOSIT_BANK}
             </div>
-            <div style={{ fontSize: '0.7rem', color: '#64748b' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-3)' }}>
               {deposit.hub_location || HUB_CONFIG.HUB_NAME}
             </div>
           </div>
 
           <div>
-            <div style={{ color: '#64748b', fontSize: '0.7rem', fontWeight: 600 }}>AUDIT VERIFICATION</div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#059669', fontWeight: 700 }}>
+            <div style={{ color: 'var(--text-3)', fontSize: '0.75rem', fontWeight: 500 }}>Verification</div>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--pos)', fontWeight: 500 }}>
               <CheckCircle2 size={14} />
               <span>Verified Slip</span>
             </div>
@@ -367,7 +365,7 @@ export default function ReceiptViewerModal({ deposit, onClose }) {
         </div>
 
         {/* Modal Footer */}
-        <div className="modal-footer" style={{ padding: '12px 20px', borderTop: '1px solid #e2e8f0' }}>
+        <div className="modal-footer" style={{ padding: '12px 20px', borderTop: '1px solid var(--line)' }}>
           <button type="button" className="btn btn-secondary" onClick={onClose} style={{ marginLeft: 'auto' }}>
             Close Preview
           </button>

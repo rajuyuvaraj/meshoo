@@ -7,10 +7,9 @@ import EntryWizardModal from './components/EntryWizard/EntryWizardModal';
 import RecordDepositModal from './components/Remittance/RecordDepositModal';
 import BulkUploadModal from './components/Common/BulkUploadModal';
 import { dataService } from './services/dataService';
-import { exportAllDatesExcel } from './utils/excelExport';
 import { isSupabaseConfigured } from './services/supabaseClient';
 import { HUB_CONFIG } from './config/hubSettings';
-import { CheckCircle2, AlertCircle, Database, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Database, ShieldAlert, X } from 'lucide-react';
 
 function buildBalanceSnapshot(dailyEntries = [], remittanceEntries = []) {
   const totalSettled = dailyEntries.reduce((sum, entry) => sum + (Number(entry.total_settled) || 0), 0);
@@ -160,7 +159,7 @@ export default function App() {
     setPostLoginBalance(balanceSnapshot);
     setPostLoginBalanceOpen(true);
 
-    addToast(`Welcome, ${loggedInUser.name || 'Hub Manager'}!`);
+    addToast(`Welcome, ${loggedInUser.name || 'Hub Manager'}`);
 
     // Verify the user has data access (must be in allowed_managers table)
     try {
@@ -177,7 +176,7 @@ export default function App() {
   const handleEnterDemoMode = async () => {
     const demoUser = await dataService.enterDemoMode();
     setUser(demoUser);
-    addToast('Entered Offline Demo Mode (Local Storage Only)');
+    addToast('Demo mode on');
   };
 
   const handleLogout = async () => {
@@ -216,7 +215,7 @@ export default function App() {
       });
     }
     await loadData();
-    addToast(isEdit ? `Shift entry for ${entryData.agent_name} updated!` : `Shift entry for ${entryData.agent_name} saved!`);
+    addToast(isEdit ? `Shift entry for ${entryData.agent_name} updated` : `Shift entry for ${entryData.agent_name} saved!`);
   };
 
   const handleDeleteDailyEntry = async (entryId, agentName = null, entryDate = null) => {
@@ -270,7 +269,7 @@ export default function App() {
   const handleSaveDeposit = async (depositData) => {
     await dataService.saveRemittanceEntry(depositData);
     await loadData();
-    addToast(`Bank deposit of ₹${depositData.cash_deposited.toLocaleString('en-IN')} recorded!`);
+    addToast(`Bank deposit of ₹${depositData.cash_deposited.toLocaleString('en-IN')} recorded`);
   };
 
   const handleDeleteDeposit = async (idOrDate, entryDate = null) => {
@@ -297,15 +296,15 @@ export default function App() {
   const handleBulkImport = async (entriesList) => {
     const imported = await dataService.bulkImportDailyEntries(entriesList);
     await loadData();
-    addToast(`Successfully imported ${imported.length} shift entries!`);
+    addToast(`Successfully imported ${imported.length} shift entries`);
   };
 
   if (authLoading) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#0f172a', color: '#ffffff' }}>
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)', color: 'var(--text)' }}>
         <div style={{ textAlign: 'center' }}>
-          <div style={{ width: 40, height: 40, border: '3px solid #6366f1', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }}></div>
-          <p style={{ fontSize: '0.9rem', color: '#94a3b8' }}>Loading UT8 HUB Console...</p>
+          <div style={{ width: 40, height: 40, border: '3px solid var(--accent)', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }}></div>
+          <p style={{ fontSize: '0.9rem', color: 'var(--text-3)' }}>Loading UT8 HUB</p>
         </div>
         <style>{`@keyframes spin { 100% { transform: rotate(360deg); } }`}</style>
       </div>
@@ -335,24 +334,9 @@ export default function App() {
     <div className="app-container" style={{ paddingBottom: '24px' }}>
       {/* Explicit Offline Demo Mode Banner (Issue #1 requirement) */}
       {isDemoActive && (
-        <div style={{
-          background: 'linear-gradient(90deg, #b45309 0%, #d97706 100%)',
-          color: '#ffffff',
-          padding: '8px 16px',
-          fontSize: '0.8rem',
-          fontWeight: 700,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '8px',
-          letterSpacing: '0.01em',
-          boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
-          position: 'sticky',
-          top: 0,
-          zIndex: 50
-        }}>
-          <Database size={15} />
-          <span>Demo mode — no login required, data is local only (Supabase not connected)</span>
+        <div className="demo-banner">
+          <Database size={16} strokeWidth={1.5} />
+          <span>Demo mode: sample data, saved only in this browser</span>
         </div>
       )}
 
@@ -362,7 +346,6 @@ export default function App() {
         theme={theme}
         onToggleTheme={handleToggleTheme}
         onLogout={handleLogout}
-        onExportAll={() => exportAllDatesExcel(dailyEntries, remittanceEntries)}
       />
 
       {/* Main Unified Hub Dashboard */}
@@ -446,52 +429,51 @@ export default function App() {
       {postLoginBalanceOpen && postLoginBalance && (
         <div className="modal-overlay" onClick={() => setPostLoginBalanceOpen(false)} style={{ zIndex: 80 }}>
           <div className="modal-card" onClick={e => e.stopPropagation()} style={{ maxWidth: '560px', width: 'calc(100% - 32px)' }}>
-            <div className="modal-header" style={{ background: 'linear-gradient(135deg, #0f172a 0%, #134e4a 100%)', color: '#ffffff' }}>
+            <div className="modal-header" style={{ background: 'var(--surface)' }}>
               <div>
-                <h3 className="modal-title" style={{ color: '#ffffff' }}>Current Balance in Hand</h3>
-                <p style={{ margin: '6px 0 0', fontSize: '0.82rem', color: 'rgba(255,255,255,0.78)' }}>
+                <h3 className="modal-title">Balance in hand</h3>
+                <p style={{ margin: '8px 0 0', fontSize: '0.82rem', color: 'var(--text-3)' }}>
                   Net in hand is shown after every login so the on-duty manager can settle it immediately.
                 </p>
               </div>
-              <button type="button" className="btn-icon" onClick={() => setPostLoginBalanceOpen(false)} style={{ color: '#ffffff' }}>
-                ×
+              <button type="button" className="btn-icon" onClick={() => setPostLoginBalanceOpen(false)} aria-label="Close"><X size={18} strokeWidth={1.5} />
               </button>
             </div>
 
-            <div className="modal-body" style={{ padding: '22px' }}>
-              <div style={{ display: 'grid', gap: '14px' }}>
-                <div style={{ padding: '16px', borderRadius: '14px', background: 'linear-gradient(135deg, #ecfeff 0%, #f0fdfa 100%)', border: '1px solid #99f6e4' }}>
-                  <div style={{ fontSize: '0.82rem', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#0f766e' }}>
+            <div className="modal-body" style={{ padding: '24px' }}>
+              <div style={{ display: 'grid', gap: '16px' }}>
+                <div style={{ padding: '16px', borderRadius: '14px', background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
+                  <div style={{ fontSize: '0.82rem', fontWeight: 500, color: 'var(--text)' }}>
                     Net in hand
                   </div>
-                  <div style={{ fontSize: '2rem', fontWeight: 800, color: '#0f172a', marginTop: '6px' }}>
+                  <div style={{ fontSize: '2rem', fontWeight: 500, color: 'var(--text)', marginTop: '8px' }}>
                     ₹{Math.abs(postLoginBalance.netInHand).toLocaleString('en-IN')}
                   </div>
-                  <div style={{ fontSize: '0.9rem', color: '#0f766e', marginTop: '6px', fontWeight: 600 }}>
+                  <div style={{ fontSize: '0.9rem', color: 'var(--text)', marginTop: '8px', fontWeight: 500 }}>
                     {postLoginBalance.statusLabel === 'Fully settled'
-                      ? 'All collections are fully settled.'
+                      ? 'All collections are fully settled'
                       : postLoginBalance.netInHand > 0
-                        ? 'Please settle this amount.'
-                        : 'This amount is already over deposited.'}
+                        ? 'Please settle this amount'
+                        : 'More has been deposited than collected'}
                   </div>
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '12px' }}>
-                  <div style={{ padding: '14px', borderRadius: '12px', background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                    <div style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: 700 }}>Total Collections</div>
-                    <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0f172a', marginTop: '6px' }}>
+                  <div style={{ padding: '16px', borderRadius: '12px', background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-3)', fontWeight: 500 }}>Total collections</div>
+                    <div style={{ fontSize: '1.1rem', fontWeight: 500, color: 'var(--text)', marginTop: '8px' }}>
                       ₹{postLoginBalance.totalSettled.toLocaleString('en-IN')}
                     </div>
                   </div>
-                  <div style={{ padding: '14px', borderRadius: '12px', background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                    <div style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: 700 }}>Bank Deposited</div>
-                    <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0f172a', marginTop: '6px' }}>
+                  <div style={{ padding: '16px', borderRadius: '12px', background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-3)', fontWeight: 500 }}>Bank deposited</div>
+                    <div style={{ fontSize: '1.1rem', fontWeight: 500, color: 'var(--text)', marginTop: '8px' }}>
                       ₹{postLoginBalance.totalDeposited.toLocaleString('en-IN')}
                     </div>
                   </div>
                 </div>
 
-                <div style={{ padding: '14px 16px', borderRadius: '12px', background: '#fff7ed', border: '1px solid #fdba74', color: '#9a3412', fontWeight: 700 }}>
+                <div style={{ padding: '16px 16px', borderRadius: '12px', background: 'var(--warn-bg)', border: '1px solid var(--warn-line)', color: 'var(--warn)', fontWeight: 500 }}>
                   {postLoginBalance.netInHand >= 0
                     ? `OG Vaibhav pay ₹${postLoginBalance.amountDue.toLocaleString('en-IN')}`
                     : `Over deposited by: ₹${postLoginBalance.amountDue.toLocaleString('en-IN')}`}
