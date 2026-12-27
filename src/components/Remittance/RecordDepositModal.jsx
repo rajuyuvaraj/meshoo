@@ -710,7 +710,6 @@ export default function RecordDepositModal({
                     <div style={{ fontSize: '1.25rem', fontWeight: 500, color: 'var(--pos)', fontFamily: 'var(--font-heading)' }}>
                       {formatINR(aggregates.totalOnline)}
                     </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--pos)' }}>Prepaid / QR</div>
                   </div>
 
                   <div style={{ background: 'var(--warn-bg)', padding: '12px 16px', borderRadius: '5px', border: '1px solid var(--warn-line)' }}>

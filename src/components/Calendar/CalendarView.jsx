@@ -289,7 +289,7 @@ export default function CalendarView({
         <div className="kpi-cell">
           <span className="kpi-label">Online payments</span>
           <span className="kpi-value"><Rolling>{formatINR(monthAggregates.onlinePayments)}</Rolling></span>
-          <span className="kpi-subtext">UPI, prepaid and QR</span>
+          <span className="kpi-subtext">UPI</span>
         </div>
         <div className="kpi-cell">
           <span className="kpi-label">Deliveries</span>

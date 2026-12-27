@@ -291,9 +291,6 @@ export default function EntryWizardModal({
                       onChange={e => handleNumberChange('online_received', e.target.value)}
                     />
                   </div>
-                  <small style={{ fontSize: '0.75rem', color: 'var(--pos)', marginTop: '4px', display: 'block' }}>
-                    UPI / Prepaid QR payments
-                  </small>
                 </div>
 
                 {/* Cash collected by FE */}
