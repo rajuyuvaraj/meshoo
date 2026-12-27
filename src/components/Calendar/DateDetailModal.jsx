@@ -180,7 +180,7 @@ export default function DateDetailModal({
                 {formatINR(dayStats.dayVaultBalance)}
               </div>
               <div style={{ fontSize: '0.68rem', color: dayStats.dayVaultBalance > 0 ? '#92400e' : '#065f46', marginTop: '2px' }}>
-                {dayStats.dayVaultBalance > 0 ? `Total Collections (${formatINR(dayStats.totalSettled)}) − Deposited (${formatINR(dayStats.totalDeposited)})` : 'Fully deposited'}
+                {dayStats.dayVaultBalance > 0 ? `Total Collections (${formatINR(dayStats.totalSettled)}) − Deposited (${formatINR(dayStats.totalDeposited)})` : dayStats.dayVaultBalance < 0 ? 'Deposited more than collected' : 'Fully deposited'}
               </div>
             </div>
           </div>

@@ -250,7 +250,7 @@ export default function CalendarView({
         <div 
           className="kpi-card cash" 
           style={{ cursor: 'pointer' }}
-          onClick={() => onOpenDepositModal('collections', monthAggregates.totalSettled)}
+          onClick={() => onOpenDepositModal('collections', monthAggregates.cashInVault)}
           title="Click to view all collections"
         >
           <div className="kpi-label">
@@ -291,7 +291,7 @@ export default function CalendarView({
             {formatINR(monthAggregates.cashInVault)}
           </div>
           <div className="kpi-subtext">
-            {monthAggregates.cashInVault > 0 ? `Total Collections (${formatINR(monthAggregates.totalSettled)}) − Deposited (${formatINR(monthAggregates.totalDepositAmount)})` : 'Fully deposited to bank'}
+            {monthAggregates.cashInVault > 0 ? `Total Collections (${formatINR(monthAggregates.totalSettled)}) − Deposited (${formatINR(monthAggregates.totalDepositAmount)})` : monthAggregates.cashInVault < 0 ? 'Deposited more than collected' : 'Fully deposited to bank'}
           </div>
         </div>
 

@@ -20,7 +20,4 @@ export const HUB_CONFIG = {
   
   // Cloud Storage
   STORAGE_RECEIPTS_BUCKET: 'deposit-receipts',
-
-  // Pagination & Fetch Limits
-  DEFAULT_PAGE_SIZE: 100,
 };

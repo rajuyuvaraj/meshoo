@@ -73,7 +73,7 @@ export default function RecordDepositModal({
 
     const totalDeposited = remittanceEntries.reduce((sum, r) => sum + (Number(r.cash_deposited) || 0), 0);
     // Vault balance includes both Cash and Online collections minus Bank Deposited
-    const pendingVault = Math.max(0, totalInHand - totalDeposited);
+    const pendingVault = totalInHand - totalDeposited;
 
     return {
       totalOnline,
@@ -92,7 +92,7 @@ export default function RecordDepositModal({
     if (suggestedAmount > 0) {
       return suggestedAmount;
     }
-    return aggregates.pendingVault > 0 ? aggregates.pendingVault : (aggregates.totalInHand > 0 ? aggregates.totalInHand : '');
+    return aggregates.pendingVault > 0 ? aggregates.pendingVault : '';
   });
 
   const [saving, setSaving] = useState(false);
@@ -330,7 +330,7 @@ export default function RecordDepositModal({
                       {formatINR(aggregates.pendingVault)}
                     </div>
                     <div style={{ fontSize: '0.68rem', color: aggregates.pendingVault > 0 ? '#92400e' : '#065f46' }}>
-                      {aggregates.pendingVault > 0 ? `Total Collections (${formatINR(aggregates.totalInHand)}) − Deposited (${formatINR(aggregates.totalDeposited)})` : 'Fully deposited'}
+                      {aggregates.pendingVault > 0 ? `Total Collections (${formatINR(aggregates.totalInHand)}) − Deposited (${formatINR(aggregates.totalDeposited)})` : aggregates.pendingVault < 0 ? 'Deposited more than collected' : 'Fully deposited'}
                     </div>
                   </div>
                 </div>

@@ -222,7 +222,7 @@ export default function App() {
   const handleDeleteDailyEntry = async (entryId, agentName = null, entryDate = null) => {
     // Immediate optimistic update
     setDailyEntries(prev => prev.filter(e => {
-      if (entryId && e.id === entryId) return false;
+      if (entryId) return e.id !== entryId;
       if (agentName && entryDate && e.agent_name === agentName && e.entry_date === entryDate) return false;
       return true;
     }));
@@ -276,7 +276,7 @@ export default function App() {
   const handleDeleteDeposit = async (idOrDate, entryDate = null) => {
     // Immediate optimistic update
     setRemittanceEntries(prev => prev.filter(r => {
-      if (idOrDate && (r.id === idOrDate || r.entry_date === idOrDate)) return false;
+      if (idOrDate) return r.id !== idOrDate && r.entry_date !== idOrDate;
       if (entryDate && r.entry_date === entryDate) return false;
       return true;
     }));
